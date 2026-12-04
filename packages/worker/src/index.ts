@@ -67,7 +67,7 @@ const cardRoute = async (url: URL, env: Env, ctx: ExecutionContext): Promise<Res
     headers: {
       ...corsHeaders,
       'content-type': 'image/svg+xml; charset=utf-8',
-      'cache-control': 'public, max-age=5',
+      'cache-control': 'no-cache',
     },
   });
 };

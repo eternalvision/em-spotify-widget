@@ -16,7 +16,7 @@ Times are milliseconds since the epoch (`fetchedAt`, `playedAt`) or milliseconds
 | `/api/profile`     |                                    | the account                        | 10 min     |
 | `/api/playlists`   |                                    | up to 20 public playlists          | 10 min     |
 | `/embed`           | `widget` and any option            | a page with one widget (HTML)      | 60 s       |
-| `/card.svg`        | any option of the now playing card | the card as an image (SVG)         | 5 s        |
+| `/card.svg`        | any option of the now playing card | the card as an image (SVG)         | no-cache   |
 
 `range` is 4 weeks, 6 months or all time and defaults to `medium`. The widgets cut the lists to their `count`, so the Worker always asks Spotify for the maximum.
 

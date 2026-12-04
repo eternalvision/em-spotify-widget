@@ -24,6 +24,7 @@ describe('worker routes', () => {
   it('serves the SVG card with the options of the query', async () => {
     const response = await get('/card.svg?width=400&theme=light');
     expect(response.headers.get('content-type')).toContain('image/svg+xml');
+    expect(response.headers.get('cache-control')).toBe('no-cache');
     expect(await response.text()).toContain('width="400"');
   });
 

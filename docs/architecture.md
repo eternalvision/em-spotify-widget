@@ -9,7 +9,7 @@ Spotify Web API
 Cloudflare Worker  ------------------------------+
   /api/*      JSON answers, cached for seconds     |
   /embed      a page that holds one widget         |  serves
-  /card.svg   the now playing card as an image     |
+  /card.svg   any widget as an image               |
   /           the configurator, /widget.js         v
       ^                                    packages/widget (dist)
       |  fetch every `refresh` seconds
@@ -63,7 +63,7 @@ Each widget is a custom element made with `defineWidget`. Its attributes arrive 
 - **Spotify access.** `spotify/token.ts` refreshes the access token with PKCE (no client secret) and keeps the access token and the rotated refresh token in KV. A token is ignored when the refresh token secret changed, so replacing the secret takes effect at once.
 - **Caching.** `cache.ts` caches parsed answers in the Cache API for a few seconds up to ten minutes, depending on the data. Cached now playing answers move the progress forward by the age of the cache.
 - **Mock mode.** With `MOCK=true` every endpoint returns generated data, so the whole stack runs without Spotify keys.
-- **The image.** `card/svg.ts` draws the card as SVG text, laid out to match the widget (the same line heights, spacing and gaps). The cover is inlined as a data URI because an SVG used as an image cannot load other files. Animations are CSS inside the SVG. For `cover-colors` the Worker decodes the small cover with `jpeg-js`.
+- **The image.** `card/render.ts` picks the widget from `widget=` and loads its data; `card/svg.ts` draws the now playing card and `card/widgets.ts` the vinyl, the pill, the lists and the profile (the list rows come from `@em-spotify/shared/lists`, the same code the elements use). Each is drawn as SVG text, laid out to match the widget (the same line heights, spacing and gaps). The cover is inlined as a data URI because an SVG used as an image cannot load other files. Animations are CSS inside the SVG. For `cover-colors` the Worker decodes the small cover with `jpeg-js`.
 - **Elapsed time in the image.** An image cannot run script, so the elapsed time is drawn as digit strips (`rolling` in `svg.ts`): a nested `<svg>` clips one digit and a `steps()` animation with a negative delay moves the strip to the right digit and on every second, ten seconds and minute. A plain text copy is shown under `prefers-reduced-motion`.
 - **Text width.** `fitText` in `card/xml.ts` measures a title with a table of glyph widths (Arial metrics, a little wider for bold) instead of one average width.
 - **Square layout.** `squareCard` places the cover over the whole card with a gradient, pins the status row to the top and stacks the text from the bottom; its height is the width unless the text needs more.

@@ -16,12 +16,12 @@ const timeLine = 15;
 const unplayedOpacity = 0.28;
 const systemFont = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-interface Block {
+export interface Block {
   markup: string;
   height: number;
 }
 
-interface Frame {
+export interface Frame {
   options: CardOptions;
   palette: Palette;
   track: Track;
@@ -33,12 +33,13 @@ interface Frame {
 
 type Builder = (y: number) => Block | null;
 
-const shows = (options: CardOptions, part: HideablePart): boolean => !options.hide.includes(part);
+export const shows = (options: CardOptions, part: HideablePart): boolean =>
+  !options.hide.includes(part);
 
-const logo = (palette: Palette, x: number, y: number): string =>
+export const logo = (palette: Palette, x: number, y: number): string =>
   `<g transform="translate(${x} ${y}) scale(0.75)"><path d="${spotifyLogoPath}" fill="${palette.dim}"/></g>`;
 
-const statusBlock = (frame: Frame, y: number): Block | null => {
+export const statusBlock = (frame: Frame, y: number): Block | null => {
   const { options, palette, left, width, state } = frame;
   const showLabel = shows(options, 'label');
   const showLogo = shows(options, 'logo');
@@ -58,7 +59,7 @@ const statusBlock = (frame: Frame, y: number): Block | null => {
   return { markup: `${label}${mark}`, height: 28 };
 };
 
-const lineBlock = (
+export const lineBlock = (
   frame: Frame,
   y: number,
   text: string,
@@ -81,6 +82,8 @@ const waveBlock = (frame: Frame, top: number, offset: number): Block => {
   const barWidth = (width - gap * (equalizerBars - 1)) / equalizerBars;
   const fraction = track.progressMs / track.durationMs;
   const showProgress = shows(options, 'wave-progress');
+  const remainingSeconds = Math.max(0, track.durationMs - track.progressMs) / 1000;
+  const stopsAtEnd = shows(options, 'progress');
   const bars = barTimings(track.id, equalizerBars)
     .map((timing, index) => {
       const x = left + index * (barWidth + gap);
@@ -97,7 +100,7 @@ const waveBlock = (frame: Frame, top: number, offset: number): Block => {
         .join(' ');
       const motion =
         state === 'playing'
-          ? `--d:${timing.duration.toFixed(2)}s;--delay:${timing.delay.toFixed(2)}s;--lo:${timing.low.toFixed(2)};--hi:${timing.high.toFixed(2)};--ld:${Math.max(0, arrival).toFixed(2)}s`
+          ? `--d:${timing.duration.toFixed(2)}s;--delay:${timing.delay.toFixed(2)}s;--lo:${timing.low.toFixed(2)};--hi:${timing.high.toFixed(2)};--ld:${Math.max(0, arrival).toFixed(2)}s${stopsAtEnd ? `;--n:${Math.max(1, Math.ceil((remainingSeconds - timing.delay) / timing.duration))}` : ''}`
           : `transform:scaleY(${timing.low.toFixed(2)})`;
       const color = played ? palette.progress : palette.bars;
       const opacity = unplayed ? ` fill-opacity="${unplayedOpacity}"` : '';
@@ -118,6 +121,7 @@ const rolling = (x: number, top: number, digits: number, period: number, phase: 
 
 const ticker = (left: number, top: number, track: Track, attributes: string): string => {
   const seconds = track.progressMs / 1000;
+  const remaining = Math.max(0, track.durationMs - track.progressMs) / 1000;
   const long = track.durationMs >= 600_000;
   let x = left;
   let markup = '';
@@ -131,7 +135,8 @@ const ticker = (left: number, top: number, track: Track, attributes: string): st
   x += colonWidth;
   markup += rolling(x, top, 6, 60, seconds % 60);
   markup += rolling(x + digitWidth, top, 10, 10, seconds % 10);
-  return `<g class="tk" ${attributes}>${markup}</g>`;
+  const ending = `<text class="te" x="${left}" y="${top + 12}" ${attributes} style="animation:start 0s linear ${remaining.toFixed(1)}s forwards">${formatTime(track.durationMs)}</text>`;
+  return `<g class="tk" ${attributes} style="animation:stop 0s linear ${remaining.toFixed(1)}s forwards">${markup}</g>${ending}`;
 };
 
 const timesBlock = (frame: Frame, top: number, offset: number): Block => {
@@ -157,7 +162,7 @@ const timesBlock = (frame: Frame, top: number, offset: number): Block => {
   };
 };
 
-const stack = (blocks: readonly Builder[], start: number) => {
+export const stack = (blocks: readonly Builder[], start: number) => {
   let y = start;
   let markup = '';
   for (const build of blocks) {
@@ -171,7 +176,7 @@ const stack = (blocks: readonly Builder[], start: number) => {
 };
 
 const styleOf = (options: CardOptions, palette: Palette): string =>
-  `svg{--p:${palette.progress}}text{font-family:${options.font ?? systemFont}}@keyframes eq{from{transform:scaleY(var(--lo))}to{transform:scaleY(var(--hi))}}@keyframes lit{to{fill-opacity:1;fill:var(--p)}}@keyframes grow{from{width:var(--from)}to{width:var(--to)}}@keyframes roll{to{transform:translateY(var(--end))}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}.bar{transform-box:fill-box;transform-origin:center;animation:eq var(--d) ease-in-out var(--delay) infinite alternate}.bar.unlit{animation:eq var(--d) ease-in-out var(--delay) infinite alternate,lit .01s linear var(--ld) forwards}.still{transform-box:fill-box;transform-origin:center}.ts{display:none}.dot{animation:pulse 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.bar,.dot,.bar.unlit{animation:none}.ts{display:inline}.tk{display:none}}`;
+  `svg{--p:${palette.progress}}text{font-family:${options.font ?? systemFont}}@keyframes eq{from{transform:scaleY(var(--lo))}to{transform:scaleY(var(--hi))}}@keyframes lit{to{fill-opacity:1;fill:var(--p)}}@keyframes grow{from{width:var(--from)}to{width:var(--to)}}@keyframes stop{to{visibility:hidden}}@keyframes start{to{visibility:visible}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes roll{to{transform:translateY(var(--end))}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}.bar{transform-box:fill-box;transform-origin:center;animation:eq var(--d) ease-in-out var(--delay) var(--n,infinite) alternate forwards}.bar.unlit{animation:eq var(--d) ease-in-out var(--delay) var(--n,infinite) alternate forwards,lit .01s linear var(--ld) forwards}.still{transform-box:fill-box;transform-origin:center}.rec{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}.mb{transform-box:fill-box;transform-origin:center bottom;animation:eq var(--d) ease-in-out var(--delay) infinite alternate}.ts{display:none}.te{visibility:hidden}.dot{animation:pulse 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.bar,.dot,.bar.unlit,.rec,.mb{animation:none}.ts{display:inline}.tk,.te{display:none}}`;
 
 const backdrop = (frame: Frame, width: number, height: number): string => {
   const { options, palette, cover } = frame;
@@ -181,7 +186,7 @@ const backdrop = (frame: Frame, width: number, height: number): string => {
   return `<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter><image href="${cover}" x="${-width * 0.25}" y="${-height * 0.25}" width="${width * 1.5}" height="${height * 1.5}" preserveAspectRatio="xMidYMid slice" filter="url(#blur)" opacity="0.6"/><rect width="${width}" height="${height}" fill="${palette.background}" opacity="0.45"/>`;
 };
 
-const wrap = (frame: Frame, width: number, height: number, body: string): string => {
+export const wrap = (frame: Frame, width: number, height: number, body: string): string => {
   const { options, palette } = frame;
   const r = options.radius;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Spotify"><style>${styleOf(options, palette)}</style><clipPath id="card"><rect width="${width}" height="${height}" rx="${r}"/></clipPath><rect width="${width}" height="${height}" rx="${r}" fill="${palette.background}"/><g clip-path="url(#card)">${backdrop(frame, width, height)}${body}</g><rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${Math.max(0, r - 0.5)}" fill="none" stroke="${palette.hairline}"/></svg>`;

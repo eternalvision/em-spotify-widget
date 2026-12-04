@@ -30,6 +30,12 @@ const widthOfChar = (char: string): number => {
 
 const boldFactor = 1.05;
 
+export const textWidth = (value: string, fontSize: number, weight = 400): number =>
+  Array.from(value).reduce(
+    (sum, char) => sum + widthOfChar(char) * fontSize * (weight >= 600 ? boldFactor : 1),
+    0,
+  );
+
 export const fitText = (
   value: string,
   maxWidth: number,

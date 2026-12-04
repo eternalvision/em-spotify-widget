@@ -10,7 +10,7 @@ import {
   recentSpec,
   topArtistsSpec,
   topTracksSpec,
-} from '#widget/lists/specs.ts';
+} from '@em-spotify/shared/lists';
 import { buildPill } from '#widget/pill/pill.ts';
 import { buildVinyl } from '#widget/vinyl/vinyl.ts';
 

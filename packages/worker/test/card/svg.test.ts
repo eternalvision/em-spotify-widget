@@ -83,7 +83,7 @@ describe('card effects', () => {
   it('draws the listening bar between the two times', async () => {
     const svg = await renderCard(defaultOptions, playing);
     expect(svg.indexOf('1:00')).toBeLessThan(svg.indexOf('animation:grow'));
-    expect(svg.indexOf('animation:grow')).toBeLessThan(svg.indexOf('3:35'));
+    expect(svg.indexOf('animation:grow')).toBeLessThan(svg.lastIndexOf('3:35'));
   });
 
   it('lights the bars that are still to come, at the moment the track reaches them', async () => {
@@ -103,6 +103,14 @@ describe('card effects', () => {
     const svg = await renderCard({ ...defaultOptions, hide: ['progress'] }, playing);
     expect(svg).toContain('bar unlit');
     expect(svg).not.toContain('animation:grow');
+  });
+
+  it('stops the bars at the end of the track only while the progress is shown', async () => {
+    const shown = await renderCard(defaultOptions, playing);
+    expect(shown).toMatch(/--n:\d+/);
+    const hidden = await renderCard({ ...defaultOptions, hide: ['progress'] }, playing);
+    expect(hidden).not.toContain('--n:');
+    expect(hidden).toMatch(/\.bar\{[^}]*var\(--n,infinite\)/);
   });
 
   it('puts the cover behind the card, blurred, only when asked', async () => {

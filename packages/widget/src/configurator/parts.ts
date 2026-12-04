@@ -151,11 +151,3 @@ export const Code = styled.div`
 export const Only = styled.div<{ $hidden?: boolean }>`
   display: ${(props) => (props.$hidden ? 'none' : 'contents')};
 `;
-
-export const Hint = styled.div`
-  max-width: 320px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-align: center;
-  color: ${tokens.muted};
-`;

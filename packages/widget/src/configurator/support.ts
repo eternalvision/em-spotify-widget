@@ -66,8 +66,6 @@ export const supports = (widget: WidgetName, name: AttributeName): boolean =>
 
 export const partsFor = (widget: WidgetName): readonly HideablePart[] => partsOf[widget];
 
-export const hasImage = (widget: WidgetName): boolean => widget === 'now-playing';
-
 interface FrameShape {
   horizontal: boolean;
   square: boolean;

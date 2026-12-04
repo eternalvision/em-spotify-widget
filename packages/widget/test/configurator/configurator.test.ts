@@ -134,7 +134,7 @@ describe('configurator', () => {
     pickTab('Iframe');
     expect(snippet()).toContain('/embed?widget=top-tracks');
     pickTab('Image');
-    expect(snippet()).toContain('Now playing card only');
+    expect(snippet()).toContain('/card.svg?widget=top-tracks');
   });
 
   it('leaves out options the widget does not understand', () => {

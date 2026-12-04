@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '#widget/widget.ts';
-import { agoOf } from '#widget/lists/specs.ts';
+import { agoOf } from '@em-spotify/shared/lists';
 import { deepAll } from './deep.ts';
 
 const summary = (id: string, title: string) => ({

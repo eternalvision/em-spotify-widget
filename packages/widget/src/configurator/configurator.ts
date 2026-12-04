@@ -28,7 +28,6 @@ import {
   CodeCard,
   CodeHead,
   Header,
-  Hint,
   Labeled,
   Lead,
   Only,
@@ -44,11 +43,11 @@ import {
 import {
   embedPath,
   iframeSnippet,
+  imagePath,
   imageSnippet,
   relevant,
   scriptSnippet,
   shapeOf,
-  withQuery,
 } from '#widget/configurator/snippets.ts';
 import {
   flagOf,
@@ -59,7 +58,7 @@ import {
   values,
   widget,
 } from '#widget/configurator/state.ts';
-import { frameHeight, hasImage, partsFor, supports } from '#widget/configurator/support.ts';
+import { frameHeight, partsFor, supports } from '#widget/configurator/support.ts';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -299,10 +298,8 @@ const imagePreview = () =>
   tags.img({
     shadow: false,
     alt: 'Spotify',
-    src: computed(() => (hasImage(widget.value) ? withQuery('/card.svg', current.value) : '')),
+    src: computed(() => imagePath(widget.value, current.value)),
   });
-
-const imageNote = 'The image is available for the Now playing card only.';
 
 const tabs = [
   { id: 'widget', label: 'Script' },
@@ -319,12 +316,11 @@ const stage = () => {
       return iframeSnippet(origin, widget.value, options);
     }
     if (active.value === 'image') {
-      return hasImage(widget.value) ? imageSnippet(origin, options) : imageNote;
+      return imageSnippet(origin, widget.value, options);
     }
     return scriptSnippet(origin, widget.value, options);
   });
   const hiddenUnless = (id: string) => computed(() => active.value !== id);
-  const imageEmpty = computed(() => active.value === 'image' && !hasImage(widget.value));
   return Stage({
     children: [
       Tabs(tabs, active),
@@ -334,16 +330,7 @@ const stage = () => {
           Pane({ $hidden: hiddenUnless('iframe'), children: [iframePreview()] }),
           Pane({
             $hidden: hiddenUnless('image'),
-            children: [
-              Only({
-                $hidden: computed(() => !hasImage(widget.value)),
-                children: [imagePreview()],
-              }),
-              Only({
-                $hidden: computed(() => hasImage(widget.value)),
-                children: [Hint({ content: imageNote })],
-              }),
-            ],
+            children: [imagePreview()],
           }),
         ],
       }),
@@ -355,9 +342,6 @@ const stage = () => {
               Button(
                 computed(() => (copied.value ? 'Copied' : 'Copy code')),
                 () => {
-                  if (imageEmpty.peek()) {
-                    return;
-                  }
                   void navigator.clipboard.writeText(snippet.peek());
                   copied.value = true;
                   setTimeout(() => {

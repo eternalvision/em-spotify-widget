@@ -1,13 +1,13 @@
-import type { CardOptions } from '@em-spotify/shared/options';
+import type { CardOptions } from '#shared/options.ts';
 import {
   parsePlaylists,
   parseQueue,
   parseRecent,
   parseTopArtists,
   parseTopTracks,
-} from '@em-spotify/shared/parse';
-import { type ListTexts, listTexts } from '@em-spotify/shared/texts';
-import { formatTime } from '@em-spotify/shared/time';
+} from '#shared/parse.ts';
+import { type ListTexts, listTexts } from '#shared/texts.ts';
+import { formatTime } from '#shared/time.ts';
 import type {
   Playlists,
   Queue,
@@ -15,7 +15,7 @@ import type {
   TopArtists,
   TopTracks,
   TrackSummary,
-} from '@em-spotify/shared/types';
+} from '#shared/types.ts';
 
 export interface RowModel {
   key: string;
@@ -23,6 +23,7 @@ export interface RowModel {
   subtitle: string;
   meta: string;
   image: string | null;
+  thumb: string | null;
   url: string;
   round: boolean;
   rank: number | null;
@@ -43,6 +44,7 @@ const trackRow = (track: TrackSummary, meta: string, rank: number | null): RowMo
   subtitle: track.artists.join(', '),
   meta,
   image: track.coverUrl,
+  thumb: track.thumbUrl,
   url: track.url,
   round: false,
   rank,
@@ -98,6 +100,7 @@ export const topArtistsSpec: ListSpec<TopArtists> = {
       subtitle: artist.genres.slice(0, 2).join(', '),
       meta: '',
       image: artist.imageUrl,
+      thumb: null,
       url: artist.url,
       round: true,
       rank: index + 1,
@@ -129,6 +132,7 @@ export const playlistsSpec: ListSpec<Playlists> = {
       subtitle: '',
       meta: `${playlist.tracks} ${listTexts[options.lang].tracks}`,
       image: playlist.imageUrl,
+      thumb: null,
       url: playlist.url,
       round: false,
       rank: null,

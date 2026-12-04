@@ -20,7 +20,7 @@ import {
   Thumb,
   ThumbImage,
 } from '#widget/lists/parts.ts';
-import type { ListSpec, RowModel } from '#widget/lists/specs.ts';
+import type { ListSpec, RowModel } from '@em-spotify/shared/lists';
 
 export const buildList = <T>(host: HTMLElement, props: Props, spec: ListSpec<T>): Node => {
   const common = createCommon(host, props);

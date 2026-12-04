@@ -1,5 +1,6 @@
 import { parseOptions, rangeNames } from '@em-spotify/shared/options';
-import { renderCard } from '#worker/card/card.ts';
+import { widgetOf } from '@em-spotify/shared/widgets';
+import { renderWidget } from '#worker/card/render.ts';
 import { embedPage } from '#worker/embed.ts';
 import { loadNowPlaying } from '#worker/spotify/now-playing.ts';
 import {
@@ -62,7 +63,12 @@ const apiRoute = async (url: URL, env: Env, ctx: ExecutionContext): Promise<Resp
 
 const cardRoute = async (url: URL, env: Env, ctx: ExecutionContext): Promise<Response> => {
   const options = parseOptions((name) => url.searchParams.get(name));
-  const svg = await renderCard(options, await loadNowPlaying(env, ctx));
+  const svg = await renderWidget(
+    widgetOf(url.searchParams.get('widget')),
+    options,
+    { env, ctx, explicitRadius: url.searchParams.has('radius') },
+    rangeOf(url),
+  );
   return new Response(svg, {
     headers: {
       ...corsHeaders,

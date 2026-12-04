@@ -47,5 +47,8 @@ export const shapeOf = (values: Values) => ({
 export const iframeSnippet = (origin: string, widget: WidgetName, values: Values): string =>
   `<iframe src="${origin}${embedPath(widget, values)}" width="${values.width ?? '320'}" height="${frameHeight(widget, shapeOf(values))}" style="border:0" title="Spotify"></iframe>`;
 
-export const imageSnippet = (origin: string, values: Values): string =>
-  `<img src="${origin}${withQuery('/card.svg', values)}" alt="Spotify">`;
+export const imagePath = (widget: WidgetName, values: Values): string =>
+  withQuery('/card.svg', widget === 'now-playing' ? values : { widget, ...values });
+
+export const imageSnippet = (origin: string, widget: WidgetName, values: Values): string =>
+  `<img src="${origin}${imagePath(widget, values)}" alt="Spotify">`;

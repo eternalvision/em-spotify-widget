@@ -3,6 +3,7 @@ import {
   attributesOf,
   embedPath,
   iframeSnippet,
+  imagePath,
   imageSnippet,
   relevant,
   scriptSnippet,
@@ -61,8 +62,16 @@ describe('snippets', () => {
     expect(iframeSnippet(origin, 'recent', { count: '3' })).toContain('height="244"');
   });
 
+  it('names the widget in the image address, except for the card', () => {
+    expect(imagePath('now-playing', { theme: 'light' })).toBe('/card.svg?theme=light');
+    expect(imagePath('vinyl', { theme: 'light' })).toBe('/card.svg?widget=vinyl&theme=light');
+    expect(imageSnippet(origin, 'recent', { count: '3' })).toBe(
+      '<img src="https://example.test/card.svg?widget=recent&count=3" alt="Spotify">',
+    );
+  });
+
   it('builds the image snippet', () => {
-    expect(imageSnippet(origin, {})).toBe(
+    expect(imageSnippet(origin, 'now-playing', {})).toBe(
       '<img src="https://example.test/card.svg" alt="Spotify">',
     );
   });

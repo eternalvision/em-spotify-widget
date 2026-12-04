@@ -6,17 +6,17 @@ Times are milliseconds since the epoch (`fetchedAt`, `playedAt`) or milliseconds
 
 ## Endpoints
 
-| Path               | Query                              | Data                               | Cached for |
-| ------------------ | ---------------------------------- | ---------------------------------- | ---------- |
-| `/api/now-playing` |                                    | what plays now                     | 4 s        |
-| `/api/recent`      |                                    | the last 20 played tracks          | 30 s       |
-| `/api/top-tracks`  | `range=short`, `medium` or `long`  | up to 20 most played tracks        | 10 min     |
-| `/api/top-artists` | `range=short`, `medium` or `long`  | up to 20 most played artists       | 10 min     |
-| `/api/queue`       |                                    | the current track and what is next | 5 s        |
-| `/api/profile`     |                                    | the account                        | 10 min     |
-| `/api/playlists`   |                                    | up to 20 public playlists          | 10 min     |
-| `/embed`           | `widget` and any option            | a page with one widget (HTML)      | 60 s       |
-| `/card.svg`        | any option of the now playing card | the card as an image (SVG)         | no-cache   |
+| Path               | Query                             | Data                               | Cached for |
+| ------------------ | --------------------------------- | ---------------------------------- | ---------- |
+| `/api/now-playing` |                                   | what plays now                     | 4 s        |
+| `/api/recent`      |                                   | the last 20 played tracks          | 30 s       |
+| `/api/top-tracks`  | `range=short`, `medium` or `long` | up to 20 most played tracks        | 10 min     |
+| `/api/top-artists` | `range=short`, `medium` or `long` | up to 20 most played artists       | 10 min     |
+| `/api/queue`       |                                   | the current track and what is next | 5 s        |
+| `/api/profile`     |                                   | the account                        | 10 min     |
+| `/api/playlists`   |                                   | up to 20 public playlists          | 10 min     |
+| `/embed`           | `widget` and any option           | a page with one widget (HTML)      | 60 s       |
+| `/card.svg`        | `widget` and any option           | any widget as an image (SVG)       | no-cache   |
 
 `range` is 4 weeks, 6 months or all time and defaults to `medium`. The widgets cut the lists to their `count`, so the Worker always asks Spotify for the maximum.
 
@@ -110,4 +110,6 @@ The same types, with parsers that check a body before using it, live in `package
 
 ## `/card.svg`
 
-Draws the now playing card. It takes the options of the card (`theme`, `layout` as `vertical`, `horizontal` or `square`, `lang`, colors, `font`, `radius`, `width`, `padding`, `gap`, `hide` including `wave-progress`, `cover-colors`, `cover-blur`, `cover-bleed`); see the options table in the [README](../README.md). It does not poll, so an `<img>` shows the moment it was loaded, with the bars, the listening bar and the elapsed time moving by themselves. A gallery of options is in the [README](../README.md#demo).
+Draws one widget as an image. `widget` is the same name as for `/embed` (`now-playing` by default, then `vinyl`, `pill`, `recent`, `top-tracks`, `top-artists`, `queue`, `playlists`, `profile`), and the other query parameters are the options of that widget (`theme`, `lang`, colors, `font`, `radius`, `width`, `padding`, `gap`, `hide`, `count`, `range` and, for the now playing card, `layout` as `vertical`, `horizontal` or `square`, `hide` including `wave-progress`, `cover-colors`, `cover-blur`, `cover-bleed`); see the options table in the [README](../README.md). The pill is fully round unless `radius` is given. A list or the profile that Spotify cannot give is drawn with the "not available" message instead of failing.
+
+It does not poll, so an `<img>` shows the moment it was loaded; on the now playing card the bars, the listening bar and the elapsed time keep moving by themselves, and the vinyl keeps spinning. One picture of every widget is in the [README](../README.md#demo).

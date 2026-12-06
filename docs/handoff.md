@@ -10,7 +10,7 @@ Open questions: none.
 
 Owner steps: review and squash merge the PR (PR title only, squash, D5); check Safari by hand; check the CORS header of `i.scdn.co` for `cover-colors`; deploy is manual (`docs/deployment.md`).
 
-Found, outside the task: the repository has no rule file (`AGENTS.md` / `CLAUDE.md`) and no Obsidian folder (F0 never done). `.baseline.local/` (2.x build and captures) and `.compare.local/` are git-ignored; keep `.baseline.local/` until the review is done.
+F0 done on 2026-12-06: `AGENTS.md` (with `CLAUDE.md` pointing to it) and the Obsidian page `em-spotify-widget`. Known limitation: ecmact#121. `.baseline.local/` (2.x build and captures) and `.compare.local/` are git-ignored; keep `.baseline.local/` until the review is done.
 
 Risks: Safari and Firefox not checked; the `takenName` path of a real second load of `widget.js` is not verified; per-row `computed`s of lists stay subscribed until the widget leaves (limit of ecmact 3.1.1, D25; an issue in `ecmact` is the owner's choice); `cover-colors` depends on the CORS of `i.scdn.co`; the configurator page is exposed to page CSS (intended difference 7).
 

@@ -17,6 +17,7 @@ Times are milliseconds since the epoch (`fetchedAt`, `playedAt`) or milliseconds
 | `/api/playlists`   |                                   | up to 20 public playlists          | 10 min     |
 | `/embed`           | `widget` and any option           | a page with one widget (HTML)      | 60 s       |
 | `/card.svg`        | `widget` and any option           | any widget as an image (SVG)       | no-cache   |
+| `/open`            |                                   | a redirect to what plays now       | no-store   |
 
 `range` is 4 weeks, 6 months or all time and defaults to `medium`. The widgets cut the lists to their `count`, so the Worker always asks Spotify for the maximum.
 
@@ -107,6 +108,16 @@ The same types, with parsers that check a body before using it, live in `package
 ## `/embed`
 
 `/embed?widget=<name>&<options>` returns a transparent page that loads `/widget.js` and shows one widget. `widget` is `now-playing` (the default), `vinyl`, `pill`, `recent`, `top-tracks`, `top-artists`, `queue`, `playlists` or `profile`. Only known options are copied to the element, and their values are escaped.
+
+## `/open`
+
+Answers `302` to the Spotify page of the track that plays now (playing or paused). When nothing plays, or Spotify does not answer, it goes to the Spotify profile, and failing that to `https://open.spotify.com/`. Only `https://open.spotify.com` addresses are followed. Wrap the image in it, so a click on the card opens the track that plays at the moment of the click (a picture in a README can show an older track):
+
+```html
+<a href="https://spotify-widget.example.com/open"
+  ><img src="https://spotify-widget.example.com/card.svg" alt="Spotify"
+/></a>
+```
 
 ## `/card.svg`
 

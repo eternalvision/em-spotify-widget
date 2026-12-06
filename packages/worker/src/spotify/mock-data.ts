@@ -38,7 +38,7 @@ export const mockTrack = (index: number): TrackSummary => {
     album,
     coverUrl: coverFor(index),
     thumbUrl: coverFor(index),
-    url: 'https://open.spotify.com',
+    url: `https://open.spotify.com/track/mock-${index}`,
     durationMs: 180_000 + index * 7000,
   };
 };

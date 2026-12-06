@@ -62,11 +62,11 @@ One picture for each widget: the live `/card.svg` of the deployed Worker, so eac
 
 ## Packages
 
-| Package           | What it holds                                                               |
-| ----------------- | --------------------------------------------------------------------------- |
-| `packages/shared` | Options and their parsing, palettes, texts, waveform timings, API types.    |
-| `packages/worker` | The Cloudflare Worker: JSON endpoints, `/embed`, `/card.svg`, token script. |
-| `packages/widget` | The ECMact widgets (`widget.js`) and the configurator page.                 |
+| Package           | What it holds                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `packages/shared` | Options and their parsing, palettes, texts, waveform timings, API types.             |
+| `packages/worker` | The Cloudflare Worker: JSON endpoints, `/embed`, `/card.svg`, `/open`, token script. |
+| `packages/widget` | The ECMact widgets (`widget.js`) and the configurator page.                          |
 
 ## Develop
 
@@ -125,8 +125,12 @@ For production, store the same two values as Worker secrets with `wrangler secre
 ```
 
 ```html
-<img src="https://spotify-widget.example.com/card.svg?theme=light" alt="Spotify" />
+<a href="https://spotify-widget.example.com/open">
+  <img src="https://spotify-widget.example.com/card.svg?theme=light" alt="Spotify" />
+</a>
 ```
+
+`/open` redirects to the track that plays at the moment of the click, so the picture opens it in Spotify.
 
 `/embed` shows the now playing card unless `widget` names another one: `vinyl`, `pill`, `recent`, `top-tracks`, `top-artists`, `queue`, `playlists` or `profile`. The widget finds its API at the origin it was loaded from; set the `api` attribute to point it somewhere else. The configurator gives the iframe height for the options you picked.
 

@@ -10,6 +10,7 @@ Cloudflare Worker  ------------------------------+
   /api/*      JSON answers, cached for seconds     |
   /embed      a page that holds one widget         |  serves
   /card.svg   any widget as an image               |
+  /open       a redirect to what plays now         |
   /           the configurator, /widget.js         v
       ^                                    packages/widget (dist)
       |  fetch every `refresh` seconds
@@ -60,7 +61,7 @@ Each widget is a custom element made with `defineWidget`. Its attributes are rea
 
 ## The Worker
 
-- **Routes.** `/api/*` returns JSON with CORS, `/embed` returns a page with the widget named in the query, `/card.svg` returns the image. Everything else is served from the built widget package (assets binding).
+- **Routes.** `/api/*` returns JSON with CORS, `/embed` returns a page with the widget named in the query, `/card.svg` returns the image, `/open` redirects to the Spotify page of what plays now. Everything else is served from the built widget package (assets binding).
 - **Spotify access.** `spotify/token.ts` refreshes the access token with PKCE (no client secret) and keeps the access token and the rotated refresh token in KV. A token is ignored when the refresh token secret changed, so replacing the secret takes effect at once.
 - **Caching.** `cache.ts` caches parsed answers in the Cache API for a few seconds up to ten minutes, depending on the data. Cached now playing answers move the progress forward by the age of the cache.
 - **Mock mode.** With `MOCK=true` every endpoint returns generated data, so the whole stack runs without Spotify keys.

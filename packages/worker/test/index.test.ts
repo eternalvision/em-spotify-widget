@@ -21,6 +21,13 @@ describe('worker routes', () => {
     });
   });
 
+  it('redirects /open to the track that plays now', async () => {
+    const response = await get('/open');
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('https://open.spotify.com/track/mock-0');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
   it('serves the SVG card with the options of the query', async () => {
     const response = await get('/card.svg?width=400&theme=light');
     expect(response.headers.get('content-type')).toContain('image/svg+xml');
@@ -74,5 +81,15 @@ describe('worker routes', () => {
       ctx,
     );
     expect(response.status).toBe(502);
+  });
+
+  it('sends /open to the Spotify home page when Spotify does not answer', async () => {
+    const response = await worker.fetch(
+      new Request('https://widget.test/open'),
+      { MOCK: 'false' } as unknown as Env,
+      ctx,
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('https://open.spotify.com/');
   });
 });

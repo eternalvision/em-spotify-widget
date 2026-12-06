@@ -2,6 +2,7 @@ import { parseOptions, rangeNames } from '@em-spotify/shared/options';
 import { widgetOf } from '@em-spotify/shared/widgets';
 import { renderWidget } from '#worker/card/render.ts';
 import { embedPage } from '#worker/embed.ts';
+import { spotifyHome, spotifyLink } from '#worker/links.ts';
 import { loadNowPlaying } from '#worker/spotify/now-playing.ts';
 import {
   loadPlaylists,
@@ -25,13 +26,17 @@ const json = (body: unknown, status = 200): Response =>
     },
   });
 
-const failure = (error: unknown): Response => {
+const logFailure = (error: unknown): void => {
   console.error(
     JSON.stringify({
       message: 'request failed',
       error: error instanceof Error ? error.message : 'unknown',
     }),
   );
+};
+
+const failure = (error: unknown): Response => {
+  logFailure(error);
   return json({ error: 'unavailable' }, 502);
 };
 
@@ -78,6 +83,23 @@ const cardRoute = async (url: URL, env: Env, ctx: ExecutionContext): Promise<Res
   });
 };
 
+const redirect = (location: string): Response =>
+  new Response(null, { status: 302, headers: { location, 'cache-control': 'no-store' } });
+
+const openRoute = async (env: Env, ctx: ExecutionContext): Promise<Response> => {
+  try {
+    const playing = await loadNowPlaying(env, ctx);
+    const track = spotifyLink(playing.track?.url);
+    if (track) {
+      return redirect(track);
+    }
+    return redirect(spotifyLink((await loadProfile(env, ctx)).url) ?? spotifyHome);
+  } catch (error) {
+    logFailure(error);
+    return redirect(spotifyHome);
+  }
+};
+
 const embedRoute = (url: URL): Response =>
   new Response(embedPage(url.searchParams), {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
@@ -93,6 +115,8 @@ const route = async (request: Request, env: Env, ctx: ExecutionContext): Promise
       return cardRoute(url, env, ctx);
     case '/embed':
       return embedRoute(url);
+    case '/open':
+      return openRoute(env, ctx);
     default:
       return json({ error: 'not_found' }, 404);
   }

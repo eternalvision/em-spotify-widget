@@ -1,5 +1,5 @@
-import { computed, type ReadonlySignal, styled } from 'ecmact';
-import { pressable } from '#widget/configurator/controls/press.ts';
+import { computed, styled } from 'ecmact';
+import { flagText, pressable } from '#widget/configurator/controls/press.ts';
 import { tokens } from '#widget/configurator/controls/tokens.ts';
 
 const SwitchRow = styled.div<{ $on?: boolean }>`
@@ -63,23 +63,35 @@ const ChipBody = styled.div<{ $on?: boolean }>`
 
 interface ToggleConfig {
   label: string;
-  on: ReadonlySignal<boolean>;
+  on: () => boolean;
   onToggle: () => void;
 }
 
-export const Switch = ({ label, on, onToggle }: ToggleConfig) =>
-  SwitchRow({
-    role: 'switch',
-    'aria-checked': computed(() => String(on.value)),
-    ...pressable(onToggle),
-    children: [label, Track({ $on: on, children: [Knob({ $on: on })] })],
-  });
+// computed: a `$` prop of a styled element takes a value or a signal, not a function
+const stateOf = (on: () => boolean) => computed(on, Object.is);
 
-export const Chip = ({ label, on, onToggle }: ToggleConfig) =>
-  ChipBody({
-    role: 'checkbox',
-    'aria-checked': computed(() => String(on.value)),
-    $on: on,
-    content: label,
-    ...pressable(onToggle),
-  });
+export const Switch = ({ label, on, onToggle }: ToggleConfig) => {
+  const state = stateOf(on);
+  return SwitchRow(
+    {
+      role: 'switch',
+      'aria-checked': flagText(state),
+      ...pressable(onToggle),
+    },
+    label,
+    Track({ $on: state }, Knob({ $on: state })),
+  );
+};
+
+export const Chip = ({ label, on, onToggle }: ToggleConfig) => {
+  const state = stateOf(on);
+  return ChipBody(
+    {
+      role: 'checkbox',
+      'aria-checked': flagText(state),
+      $on: state,
+      ...pressable(onToggle),
+    },
+    label,
+  );
+};

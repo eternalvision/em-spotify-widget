@@ -1,4 +1,4 @@
-import { type ReadonlySignal, styled } from 'ecmact';
+import { styled } from 'ecmact';
 import { pressable } from '#widget/configurator/controls/press.ts';
 import { tokens } from '#widget/configurator/controls/tokens.ts';
 
@@ -31,5 +31,5 @@ const Surface = styled.div`
   }
 `;
 
-export const Button = (label: ReadonlySignal<string>, onPress: () => void) =>
-  Surface({ role: 'button', ...pressable(onPress), content: label });
+export const Button = (label: () => string, onPress: () => void) =>
+  Surface({ role: 'button', ...pressable(onPress) }, label);

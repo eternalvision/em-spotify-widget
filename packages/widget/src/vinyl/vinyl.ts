@@ -2,9 +2,9 @@ import { texts } from '@em-spotify/shared/texts';
 import { computed, css, keyframes, styled, ThemeProvider } from 'ecmact';
 import { logoMarkup } from '#widget/card/logo.ts';
 import { Dot, LabelText, Line, Logo, Status } from '#widget/card/parts.ts';
-import { createCommon } from '#widget/lib/common.ts';
+import { createCommon, hiddenWhenIdle, hides } from '#widget/lib/common.ts';
 import { createNowPlaying, followCoverAccent } from '#widget/lib/now-playing.ts';
-import type { Props } from '#widget/lib/props.ts';
+import type { Builder } from '#widget/lib/props.ts';
 
 interface Themed {
   theme: Record<string, unknown>;
@@ -44,7 +44,7 @@ const Sleeve = styled.a<{ $linked?: boolean }>`
   cursor: ${(props) => (props.$linked ? 'pointer' : 'default')};
 
   &:focus-visible {
-    outline: 2px solid var(--widget-accent, ${themed('accent')});
+    outline: 2px solid var(--widget-accent, var(--_accent));
     outline-offset: 2px;
   }
 `;
@@ -68,7 +68,7 @@ const Record = styled.div<{ $state?: string; $hidden?: boolean }>`
     repeating-radial-gradient(circle at center, #0b0b0b 0 2px, #171717 2px 3px);
   box-shadow:
     0 0 0 1px ${themed('hairline')},
-    0 24px 40px -22px color-mix(in srgb, var(--widget-accent, ${themed('accent')}) 55%, transparent);
+    0 24px 40px -22px color-mix(in srgb, var(--widget-accent, var(--_accent)) 55%, transparent);
   ${(props) => props.$state !== 'idle' && spinning}
   animation-play-state: ${(props) => (props.$state === 'paused' ? 'paused' : 'running')};
 
@@ -115,91 +115,79 @@ const Words = styled.div`
   gap: 4px;
 `;
 
-export const buildVinyl = (host: HTMLElement, props: Props): Node => {
-  const common = createCommon(host, props);
-  const { options, theme } = common;
-  const playback = createNowPlaying(props, options, common.ready);
-  const idle = computed(() => playback.state.value === 'idle');
-  const hidden = (part: 'cover' | 'title' | 'artist' | 'logo') =>
-    computed(() => options.value.hide.includes(part));
-  const href = computed(() => (options.value.link ? (playback.track.value?.url ?? '') : ''));
+export const buildVinyl: Builder = (host, attrs) => {
+  const common = createCommon(host, attrs);
+  const { options, palette, ready, theme } = common;
+  const { state, track } = createNowPlaying(attrs, options, ready);
+  followCoverAccent(common.accent, options, track);
+
+  // computed, read by `$` props (a styled element takes a value or a signal, not a function) or
+  // by more than one place. Where only one child or attribute reads a value, it is a function in
+  // the markup (M05, section 7.5).
+  const idle = computed(() => state.value === 'idle');
+  const href = computed(() => (options.value.link ? (track.value?.url ?? '') : ''), Object.is);
+  const linked = computed(() => href.value !== '', Object.is);
+  // Object.is: `track` is a new object on every poll; an equal address must not reset `src`
+  const coverUrl = computed(() => track.value?.coverUrl ?? '', Object.is);
+  const title = computed(() => track.value?.title ?? '', Object.is);
+  const artist = computed(() => track.value?.artists.join(', ') ?? '', Object.is);
   const labelTextHidden = computed(() => !idle.value && options.value.hide.includes('label'));
-  const label = computed(() => {
-    const dictionary = texts[options.value.lang];
-    return idle.value ? dictionary.idle : dictionary[playback.state.value];
-  });
 
-  const sleeve = Sleeve({
-    'data-part': 'card',
-    'data-state': playback.state,
-    $linked: computed(() => href.value !== ''),
-    href,
-    target: '_blank',
-    rel: 'noopener noreferrer',
-    onclick: (event) => {
-      if (!href.peek()) {
-        event.preventDefault();
-      }
+  const sleeve = Sleeve(
+    {
+      'data-part': 'card',
+      'data-state': state,
+      $linked: linked,
+      href,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      // the color that follows the cover is a custom property: a style text per color would add
+      // a rule to the shadow root for every track (D10, P02)
+      style: () => ({ '--_accent': palette.value.accent }),
+      onclick: (event) => {
+        if (!href.peek()) {
+          event.preventDefault();
+        }
+      },
     },
-    mounted: () => {
-      const stopPolling = playback.start();
-      const stopHost = common.watchHost();
-      const stopCover = followCoverAccent(
-        common.accent,
-        options,
-        computed(() => playback.track.value?.coverUrl),
-      );
-      return () => {
-        stopPolling();
-        stopHost();
-        stopCover();
-      };
-    },
-    children: [
-      Record({
-        'data-part': 'record',
-        $state: playback.state,
-        $hidden: idle,
-        children: [
-          Label({
-            'data-part': 'cover',
-            $hidden: hidden('cover'),
-            children: [
-              LabelImage({ alt: '', src: computed(() => playback.track.value?.coverUrl ?? '') }),
-            ],
-          }),
-          Spindle(),
-        ],
-      }),
-      Words({
-        children: [
-          Status({
-            'data-part': 'label',
-            $idle: idle,
-            children: [
-              Dot({ $state: playback.state }),
-              LabelText({ 'data-part': 'label-text', $hidden: labelTextHidden, content: label }),
-              Logo({ 'data-part': 'logo', $hidden: hidden('logo'), html: logoMarkup }),
-            ],
-          }),
-          Line({
-            'data-part': 'title',
-            $size: 22,
-            $strong: true,
-            $hidden: computed(() => idle.value || options.value.hide.includes('title')),
-            content: computed(() => playback.track.value?.title ?? ''),
-          }),
-          Line({
-            'data-part': 'artist',
-            $size: 15,
-            $tone: 'muted',
-            $hidden: computed(() => idle.value || options.value.hide.includes('artist')),
-            content: computed(() => playback.track.value?.artists.join(', ') ?? ''),
-          }),
-        ],
-      }),
-    ],
-  });
+    Record(
+      { 'data-part': 'record', $state: state, $hidden: idle },
+      Label(
+        { 'data-part': 'cover', $hidden: hides(options, 'cover') },
+        LabelImage({ alt: '', src: coverUrl }),
+      ),
+      Spindle(),
+    ),
+    Words(
+      Status(
+        { 'data-part': 'label', $idle: idle },
+        Dot({ $state: state }),
+        LabelText({ 'data-part': 'label-text', $hidden: labelTextHidden }, () => {
+          const dictionary = texts[options.value.lang];
+          return state.value === 'idle' ? dictionary.idle : dictionary[state.value];
+        }),
+        Logo({ 'data-part': 'logo', $hidden: hides(options, 'logo'), html: logoMarkup }),
+      ),
+      Line(
+        {
+          'data-part': 'title',
+          $size: 22,
+          $strong: true,
+          $hidden: hiddenWhenIdle(idle, options, 'title'),
+        },
+        title,
+      ),
+      Line(
+        {
+          'data-part': 'artist',
+          $size: 15,
+          $tone: 'muted',
+          $hidden: hiddenWhenIdle(idle, options, 'artist'),
+        },
+        artist,
+      ),
+    ),
+  );
 
-  return ThemeProvider({ theme, children: [sleeve] });
+  return ThemeProvider({ theme }, sleeve);
 };

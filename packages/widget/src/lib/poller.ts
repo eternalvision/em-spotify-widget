@@ -17,8 +17,9 @@ export const startPolling = <T>(config: PollingConfig<T>): (() => void) => {
 
   const load = async (): Promise<void> => {
     controller = new AbortController();
-    const response = await client.get(config.endpoint(), { signal: controller.signal });
-    const data = config.parse(response.data);
+    const data = config.parse(
+      await client.get(config.endpoint(), { signal: controller.signal }).data,
+    );
     if (data === null) {
       throw new Error('unexpected response');
     }

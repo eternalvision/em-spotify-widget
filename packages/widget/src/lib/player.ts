@@ -6,15 +6,9 @@ export interface Snapshot {
   receivedAt: number;
 }
 
-interface PlayerState {
-  snapshot: Snapshot | null;
-  receive: (snapshot: Snapshot) => void;
-}
-
 export const createPlayer = () =>
-  createStore<PlayerState>((set) => ({
-    snapshot: null,
-    receive: (snapshot) => {
+  createStore({ snapshot: null as Snapshot | null }, (set) => ({
+    receive: (snapshot: Snapshot): void => {
       set({ snapshot });
     },
   }));

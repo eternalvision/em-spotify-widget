@@ -1,0 +1,18 @@
+/* H2 - rules that match the host itself. The page may do this today (S05, S06). */
+* {
+  box-sizing: content-box !important;
+  margin: 7px !important;
+  padding: 3px !important;
+}
+spotify-widget,
+spotify-vinyl,
+spotify-pill,
+spotify-recent,
+spotify-top-tracks,
+spotify-top-artists,
+spotify-queue,
+spotify-playlists,
+spotify-profile {
+  width: 50px;
+  display: inline;
+}

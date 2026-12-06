@@ -1,5 +1,5 @@
-import { computed, type ReadonlySignal, signal, styled } from 'ecmact';
-import { pressable, watchOutside } from '#widget/configurator/controls/press.ts';
+import { computed, signal, styled } from 'ecmact';
+import { closeOnOutside, flagText, pressable } from '#widget/configurator/controls/press.ts';
 import { tokens } from '#widget/configurator/controls/tokens.ts';
 
 const Root = styled.div`
@@ -72,7 +72,7 @@ const Option = styled.div<{ $active?: boolean; $selected?: boolean }>`
 interface SelectConfig {
   label: string;
   items: readonly string[];
-  value: ReadonlySignal<string>;
+  value: () => string;
   onChange: (value: string) => void;
 }
 
@@ -81,8 +81,16 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
   const active = signal(0);
   let root: HTMLElement | undefined;
 
+  closeOnOutside(
+    open,
+    () => root,
+    () => {
+      open.value = false;
+    },
+  );
+
   const show = (): void => {
-    active.value = Math.max(0, items.indexOf(value.peek()));
+    active.value = Math.max(0, items.indexOf(value()));
     open.value = true;
   };
   const choose = (item: string | undefined): void => {
@@ -135,23 +143,18 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
     event.preventDefault();
   };
 
-  return Root({
-    ref: (element) => {
-      root = element;
+  return Root(
+    {
+      ref: (element) => {
+        root = element;
+      },
     },
-    mounted: () =>
-      watchOutside(
-        () => root,
-        () => {
-          open.value = false;
-        },
-      ),
-    children: [
-      Trigger({
+    Trigger(
+      {
         role: 'combobox',
         'aria-label': label,
         'aria-haspopup': 'listbox',
-        'aria-expanded': computed(() => String(open.value)),
+        'aria-expanded': flagText(open),
         $open: open,
         tabindex: 0,
         onclick: () => {
@@ -162,24 +165,28 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
           }
         },
         onkeydown: keydown,
-        children: [value, Chevron({ $open: open })],
-      }),
-      Popup({
-        role: 'listbox',
-        $open: open,
-        children: items.map((item) =>
-          Option({
+      },
+      value,
+      Chevron({ $open: open }),
+    ),
+    Popup(
+      { role: 'listbox', $open: open },
+      items.map((item) => {
+        // computed: a `$` prop of a styled element takes a value or a signal, not a function
+        const selected = computed(() => value() === item, Object.is);
+        return Option(
+          {
             role: 'option',
-            'aria-selected': computed(() => String(value.value === item)),
-            $selected: computed(() => value.value === item),
-            $active: computed(() => open.value && items[active.value] === item),
-            content: item,
+            'aria-selected': flagText(selected),
+            $selected: selected,
+            $active: computed(() => open.value && items[active.value] === item, Object.is),
             ...pressable(() => {
               choose(item);
             }),
-          }),
-        ),
+          },
+          item,
+        );
       }),
-    ],
-  });
+    ),
+  );
 };

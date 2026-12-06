@@ -1,4 +1,5 @@
-import { computed, type ReadonlySignal, type Signal, styled } from 'ecmact';
+import { computed, type Signal, styled } from 'ecmact';
+import { flagText } from '#widget/configurator/controls/press.ts';
 import { tokens } from '#widget/configurator/controls/tokens.ts';
 
 const List = styled.div`
@@ -40,30 +41,33 @@ export const Tabs = (items: readonly TabItem[], active: Signal<string>) => {
       elements.at(index)?.focus();
     }
   };
-  return List({
-    role: 'tablist',
-    children: items.map((item, index) => {
-      const on: ReadonlySignal<boolean> = computed(() => active.value === item.id);
-      return Tab({
-        role: 'tab',
-        $on: on,
-        content: item.label,
-        tabindex: computed(() => (on.value ? 0 : -1)),
-        'aria-selected': computed(() => String(on.value)),
-        ref: (element) => {
-          elements[index] = element;
+  return List(
+    { role: 'tablist' },
+    items.map((item, index) => {
+      // computed: a `$` prop of a styled element takes a value or a signal, not a function
+      const on = computed(() => active.value === item.id, Object.is);
+      return Tab(
+        {
+          role: 'tab',
+          $on: on,
+          tabindex: () => (on.value ? 0 : -1),
+          'aria-selected': flagText(on),
+          ref: (element) => {
+            elements[index] = element;
+          },
+          onclick: () => {
+            active.value = item.id;
+          },
+          onkeydown: (event) => {
+            if (event.key === 'ArrowRight') {
+              select((index + 1) % items.length);
+            } else if (event.key === 'ArrowLeft') {
+              select((index + items.length - 1) % items.length);
+            }
+          },
         },
-        onclick: () => {
-          active.value = item.id;
-        },
-        onkeydown: (event) => {
-          if (event.key === 'ArrowRight') {
-            select((index + 1) % items.length);
-          } else if (event.key === 'ArrowLeft') {
-            select((index + items.length - 1) % items.length);
-          }
-        },
-      });
+        item.label,
+      );
     }),
-  });
+  );
 };

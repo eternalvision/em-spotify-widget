@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ecmact 3 migration: DOM before and after, module map</title>
+    <style>
+      :root {
+        --ink: #16181d;
+        --muted: #5b6270;
+        --line: #d9dde5;
+        --paper: #ffffff;
+        --back: #f4f5f8;
+        --host: #b4540a;
+        --host-back: #fff3e6;
+        --root: #6b3fd4;
+        --root-back: #f1ecfd;
+        --plain: #0f6b4f;
+        --plain-back: #e8f6f0;
+        --warn: #a3261f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 24px 64px;
+        background: var(--back);
+        color: var(--ink);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+      }
+      h2 {
+        margin: 48px 0 8px;
+        font-size: 20px;
+      }
+      h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 90ch;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      code,
+      pre,
+      .tree {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+      }
+      code {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: #e9ebf0;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .panel {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+      }
+      .tree {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        line-height: 1.75;
+      }
+      .tree ul {
+        margin: 0;
+        padding: 0 0 0 18px;
+        border-left: 1px dashed var(--line);
+        list-style: none;
+      }
+      .node {
+        display: inline-block;
+        padding: 0 6px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .widget {
+        border-color: var(--ink);
+        font-weight: 700;
+      }
+      .host {
+        border-color: var(--host);
+        background: var(--host-back);
+        color: var(--host);
+      }
+      .root {
+        border-color: var(--root);
+        background: var(--root-back);
+        color: var(--root);
+      }
+      .plain {
+        border-color: var(--plain);
+        background: var(--plain-back);
+        color: var(--plain);
+      }
+      .note {
+        margin-left: 6px;
+        color: var(--muted);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-size: 12px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 12px 0 16px;
+        font-size: 13px;
+      }
+      .counts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 0 0 14px;
+      }
+      .count {
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--back);
+      }
+      .count b {
+        display: block;
+        font-size: 22px;
+        line-height: 1.2;
+      }
+      .count span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--paper);
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #eceef3;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      tr.group td {
+        background: #f7f8fb;
+        font-weight: 700;
+      }
+      td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .tag {
+        display: inline-block;
+        margin: 0 4px 2px 0;
+        padding: 0 6px;
+        border-radius: 99px;
+        background: #eceef3;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+      .tag.none {
+        background: var(--plain-back);
+        color: var(--plain);
+      }
+      .tag.open {
+        background: #fdeceb;
+        color: var(--warn);
+      }
+      .tag.dec {
+        background: var(--root-back);
+        color: var(--root);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ecmact 3 migration: DOM before and after, module map</h1>
+      <p class="meta">
+        Materials of the specification
+        <code>docs/plans/2026-12-06-ecmact-3-migration-spec.md</code>, version 1.1, draft for
+        comments. Session of 2026-12-06. Facts from the repository at commit <code>8da9e90</code>,
+        from <code>ecmact</code> 2.6.1 as installed and from <code>ecmact</code> at tag
+        <code>v3.1.1</code>. The trees are derived from the source code, not captured from a running
+        page.
+      </p>
+
+      <h2 id="w01">W01. The DOM of one widget: <code>&lt;spotify-pill&gt;</code></h2>
+      <p>
+        The pill is the smallest now playing widget, so the whole tree fits. The other eight widgets
+        have the same shape with more parts: the now playing card has 60 component hosts in 2.x (59
+        styled parts and the theme provider).
+      </p>
+      <div class="legend">
+        <span><span class="node widget">widget host</span> the element the embedder writes</span>
+        <span><span class="node root">#shadow-root</span> a style boundary</span>
+        <span
+          ><span class="node host">em-*</span> a component host that ecmact 2.x creates around every
+          element</span
+        >
+        <span><span class="node plain">element</span> the real element that is laid out</span>
+      </div>
+
+      <div class="pair">
+        <section class="panel">
+          <h3>Before: ecmact 2.6.1</h3>
+          <div class="counts">
+            <div class="count"><b>19</b><span>shadow roots (1 of the widget + 18)</span></div>
+            <div class="count"><b>18</b><span>component hosts</span></div>
+            <div class="count"><b>18</b><span>real elements</span></div>
+          </div>
+          <ul class="tree">
+            <li>
+              <span class="node widget">&lt;spotify-pill&gt;</span>
+              <ul>
+                <li>
+                  <span class="node root">#shadow-root (open)</span>
+                  <span class="note">the boundary to the page</span>
+                  <ul>
+                    <li>
+                      <span class="node host">&lt;em-themeprovider&gt;</span>
+                      <ul>
+                        <li>
+                          <span class="node root">#shadow-root</span>
+                          <ul>
+                            <li>
+                              <span class="node plain">&lt;div style="display: contents"&gt;</span>
+                              <ul>
+                                <li>
+                                  <span class="node host">&lt;em-styled-a&gt;</span>
+                                  <ul>
+                                    <li>
+                                      <span class="node root">#shadow-root</span>
+                                      <span class="note"
+                                        >its own stylesheet +
+                                        <code>:host { display: contents }</code></span
+                                      >
+                                      <ul>
+                                        <li>
+                                          <span class="node plain"
+                                            >&lt;a data-styled data-part="card"&gt;</span
+                                          >
+                                          <ul>
+                                            <li>
+                                              <span class="node host">&lt;em-styled-div&gt;</span>
+                                              <span class="node root">#shadow-root</span>
+                                              <span class="node plain"
+                                                >&lt;div data-part="cover"&gt;</span
+                                              >
+                                              <ul>
+                                                <li>
+                                                  <span class="node host"
+                                                    >&lt;em-styled-img&gt;</span
+                                                  >
+                                                  <span class="node root">#shadow-root</span>
+                                                  <span class="node plain">&lt;img&gt;</span>
+                                                </li>
+                                              </ul>
+                                            </li>
+                                            <li>
+                                              <span class="node host">&lt;em-styled-div&gt;</span>
+                                              <span class="node root">#shadow-root</span>
+                                              <span class="node plain">&lt;div&gt;</span>
+                                              <span class="note">the text column</span>
+                                              <ul>
+                                                <li>
+                                                  <span class="node host"
+                                                    >&lt;em-styled-div&gt;</span
+                                                  >
+                                                  <span class="node root">#shadow-root</span>
+                                                  <span class="node plain"
+                                                    >&lt;div data-part="title"&gt;</span
+                                                  >
+                                                </li>
+                                                <li>
+                                                  <span class="node host"
+                                                    >&lt;em-styled-div&gt;</span
+                                                  >
+                                                  <span class="node root">#shadow-root</span>
+                                                  <span class="node plain"
+                                                    >&lt;div data-part="artist"&gt;</span
+                                                  >
+                                                </li>
+                                              </ul>
+                                            </li>
+                                            <li>
+                                              <span class="node host">&lt;em-styled-div&gt;</span>
+                                              <span class="node root">#shadow-root</span>
+                                              <span class="node plain"
+                                                >&lt;div data-part="equalizer"&gt;</span
+                                              >
+                                              <ul>
+                                                <li>
+                                                  9 &times;
+                                                  <span class="node host"
+                                                    >&lt;em-styled-span&gt;</span
+                                                  >
+                                                  <span class="node root">#shadow-root</span>
+                                                  <span class="node plain">&lt;span&gt;</span>
+                                                </li>
+                                              </ul>
+                                            </li>
+                                            <li>
+                                              <span class="node host">&lt;em-styled-span&gt;</span>
+                                              <span class="node root">#shadow-root</span>
+                                              <span class="node plain"
+                                                >&lt;span data-part="logo"&gt;</span
+                                              >
+                                              <span class="note">svg inside</span>
+                                            </li>
+                                          </ul>
+                                        </li>
+                                      </ul>
+                                    </li>
+                                  </ul>
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <p class="meta" style="margin-top: 14px">
+            Every styled part is a custom element with a shadow root that holds one real element and
+            the stylesheet of that element. The hosts take no part in the layout because of the
+            shared stylesheet from <code>configure({ styles })</code>. A test reaches a part only by
+            walking the shadow roots (<code>test/deep.ts</code>). Lifecycle code lives in the
+            <code>mounted</code> hook of a host.
+          </p>
+        </section>
+
+        <section class="panel">
+          <h3>After: ecmact 3.1.1 (decision D2)</h3>
+          <div class="counts">
+            <div class="count"><b>1</b><span>shadow root, of the widget</span></div>
+            <div class="count"><b>0</b><span>component hosts</span></div>
+            <div class="count"><b>18</b><span>real elements</span></div>
+          </div>
+          <ul class="tree">
+            <li>
+              <span class="node widget">&lt;spotify-pill&gt;</span>
+              <ul>
+                <li>
+                  <span class="node root">#shadow-root (open)</span>
+                  <span class="note"
+                    >the only boundary; it adopts one stylesheet with every rule of the widget</span
+                  >
+                  <ul>
+                    <li>
+                      <span class="node plain">&lt;div style="display: contents"&gt;</span>
+                      <span class="note">ThemeProvider</span>
+                      <ul>
+                        <li>
+                          <span class="node plain">&lt;a class="em-…" data-part="card"&gt;</span>
+                          <ul>
+                            <li>
+                              <span class="node plain"
+                                >&lt;div class="em-…" data-part="cover"&gt;</span
+                              >
+                              <ul>
+                                <li><span class="node plain">&lt;img class="em-…"&gt;</span></li>
+                              </ul>
+                            </li>
+                            <li>
+                              <span class="node plain">&lt;div class="em-…"&gt;</span>
+                              <span class="note">the text column</span>
+                              <ul>
+                                <li>
+                                  <span class="node plain"
+                                    >&lt;div class="em-…" data-part="title"&gt;</span
+                                  >
+                                </li>
+                                <li>
+                                  <span class="node plain"
+                                    >&lt;div class="em-…" data-part="artist"&gt;</span
+                                  >
+                                </li>
+                              </ul>
+                            </li>
+                            <li>
+                              <span class="node plain"
+                                >&lt;div class="em-…" data-part="equalizer"&gt;</span
+                              >
+                              <ul>
+                                <li>
+                                  9 &times;
+                                  <span class="node plain">&lt;span class="em-…"&gt;</span>
+                                </li>
+                              </ul>
+                            </li>
+                            <li>
+                              <span class="node plain"
+                                >&lt;span class="em-…" data-part="logo"&gt;</span
+                              >
+                              <span class="note">svg inside</span>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <p class="meta" style="margin-top: 14px">
+            A styled part is the element itself with a generated class. The class name is a hash of
+            the style text; <code>em-…</code> here is a placeholder, not a real name. The rule of
+            each class and the <code>@keyframes</code> go into the shadow root of the widget, into
+            an adopted stylesheet or, where the browser has none, into
+            <code>&lt;style data-ecmact="styled"&gt;</code> elements. A test reaches a part with
+            <code>host.shadowRoot.querySelector('[data-part="title"]')</code>. Plain elements have
+            no <code>mounted</code> hook: effects created in <code>render</code> stop when the host
+            leaves the page.
+          </p>
+        </section>
+      </div>
+
+      <h3 style="margin-top: 20px">What stays the same for an embedder</h3>
+      <p>
+        The tag name, the 22 observed attributes, the seven <code>--widget-*</code> custom
+        properties, the open shadow root on the host and the <code>data-part</code> hooks on the
+        real elements (requirements E01-E09), and the inline styles of the host (S06). What changes
+        is how deep a part sits (a new guarantee, E07):
+        <code>host.shadowRoot.querySelector('[data-part="title"]')</code> finds nothing in 2.x and
+        finds the element in 3.x.
+      </p>
+
+      <h2 id="w02">W02. Module map of <code>packages/widget</code></h2>
+      <p>
+        32 source files (3,279 lines) and 6 test files (673 lines); 25 source files import
+        <code>ecmact</code>. The column "2.x forms" counts occurrences in the file at commit
+        <code>8da9e90</code>. The column "What changes" follows the requirements and the decisions
+        of version 1.1: a <span class="tag dec">D</span> tag names the decision behind a change,
+        <span class="tag open">open</span> marks what the plan still has to set. The code moves to
+        the full 3.x style (D6): the rule for derived values and the forms that do not apply are in
+        section 7.5 of the specification.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Lines</th>
+              <th>Imports from ecmact</th>
+              <th>2.x forms</th>
+              <th>What changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group">
+              <td colspan="5">Entry and dependency</td>
+            </tr>
+            <tr>
+              <td><code>package.json</code>, <code>package-lock.json</code></td>
+              <td class="num">-</td>
+              <td>-</td>
+              <td><span class="tag">^2.4.0, locked 2.6.1</span></td>
+              <td>
+                The dependency becomes <code>^3.1.1</code>, locked to 3.1.1 (M01).
+                <span class="tag dec">D12</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/widget.ts</code></td>
+              <td class="num">33</td>
+              <td>configure, defineWidget</td>
+              <td>
+                <span class="tag">defineWidget with an array of attributes &times;1</span>
+                <span class="tag">configure({ styles }) &times;1</span>
+              </td>
+              <td>
+                <code>attributes</code> becomes an object of string defaults;
+                <code>render</code> returns its children; the shared stylesheet is removed (S04);
+                the nine names stay (E01). No <code>css</code> option for host styles (S06).
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/main.ts</code></td>
+              <td class="num">4</td>
+              <td>-</td>
+              <td><span class="tag none">none</span></td>
+              <td>No change expected.</td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">src/lib - shared by the widgets</td>
+            </tr>
+            <tr>
+              <td><code>src/lib/props.ts</code></td>
+              <td class="num">20</td>
+              <td>ReadonlySignal (type)</td>
+              <td><span class="tag">Props = Record of signals of string | null</span></td>
+              <td>
+                The adapter of the attributes: it reads the 3.x prop, so that the caller follows the
+                attribute, and returns the raw attribute of the host,
+                <code>string | null</code> (E02, E03). <span class="tag dec">D4</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lib/common.ts</code></td>
+              <td class="num">37</td>
+              <td>computed, effect, signal, untracked</td>
+              <td><span class="tag">props[name].value, props.radius.value</span></td>
+              <td>
+                Reads the attributes through the adapter. The host styles stay inline in
+                <code>host.style</code> (S06); the effect that sets them is created in
+                <code>render</code> so that it stops with the host (B01).
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lib/player.ts</code></td>
+              <td class="num">20</td>
+              <td>createStore</td>
+              <td><span class="tag">createStore(creator) &times;1</span></td>
+              <td><code>createStore(initial, actions)</code> (R5, R10).</td>
+            </tr>
+            <tr>
+              <td><code>src/lib/now-playing.ts</code></td>
+              <td class="num">55</td>
+              <td>computed, effect, ReadonlySignal, Signal</td>
+              <td>
+                <span class="tag">getState().receive &times;1</span>
+                <span class="tag">select &times;1</span>
+                <span class="tag">props.api.peek() &times;1</span>
+              </td>
+              <td>
+                <code>store.receive(...)</code> and <code>store.snapshot</code> instead of
+                <code>getState</code> and <code>select</code> (M05). Polling starts where it stops
+                with the host (B01, B02). Line 47 awaits the cover accent, which now arrives (V09).
+                <span class="tag dec">D6</span> <span class="tag dec">D8</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lib/live.ts</code></td>
+              <td class="num">27</td>
+              <td>Signal, signal</td>
+              <td><span class="tag none">none</span></td>
+              <td>No change expected; its caller changes.</td>
+            </tr>
+            <tr>
+              <td><code>src/lib/poller.ts</code></td>
+              <td class="num">62</td>
+              <td>createHttp</td>
+              <td><span class="tag">(await client.get(...)).data &times;1</span></td>
+              <td>
+                The answer is read as <code>await client.get(...).data</code> (M05).
+                <code>timeout</code>, <code>retry</code> and <code>signal</code> exist in 3.1.1. Its
+                stop function must be reached on disconnect (B01). It stays a poller, not a
+                <code>resource</code> (7.5). <span class="tag dec">D6</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lib/cover-color.ts</code></td>
+              <td class="num">42</td>
+              <td>tags</td>
+              <td>
+                <span class="tag">shadow: false &times;2</span>
+                <span class="tag">ref &times;1</span>
+              </td>
+              <td>
+                Dead today: the canvas and the image are 2.x hosts that are never connected, so
+                nothing loads and the promise never settles. In 3.x
+                <code>tags.canvas(...)</code> and <code>tags.img(...)</code> are the elements
+                themselves, the image loads and <code>cover-colors</code> starts to work (V09, R3).
+                <span class="tag dec">D8</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lib/swap.ts</code></td>
+              <td class="num">97</td>
+              <td>-</td>
+              <td><span class="tag none">none</span></td>
+              <td>
+                No change expected. It receives elements through <code>ref</code>, which in 3.x runs
+                at creation, before the element is in the page (R3).
+              </td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">Now playing widgets</td>
+            </tr>
+            <tr>
+              <td><code>src/card/parts.ts</code></td>
+              <td class="num">273</td>
+              <td>css, keyframes, styled</td>
+              <td><span class="tag none">none (styled templates)</span></td>
+              <td>
+                Same syntax. The cover address of the backdrop and the colors from the cover are
+                read from internal custom properties, with the public
+                <code>--widget-*</code> properties first (P02, E06). The <code>svg</code> rule of
+                <code>Logo</code> at line 189 is one of the three descendant selectors of R9.
+                <span class="tag dec">D10</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/card/card.ts</code></td>
+              <td class="num">295</td>
+              <td>computed, effect, ReadonlySignal, signal, ThemeProvider</td>
+              <td>
+                <span class="tag">children &times;8</span> <span class="tag">content &times;6</span>
+                <span class="tag">mounted &times;1</span> <span class="tag">ref &times;9</span>
+                <span class="tag">html &times;1</span> <span class="tag">getState &times;1</span>
+                <span class="tag">select &times;1</span>
+              </td>
+              <td>
+                Children as arguments, derived text as function children, <code>computed</code> only
+                where 7.5 keeps it (the <code>$</code> props, the theme, values read with
+                <code>peek()</code>). The work of <code>mounted</code> (polling, host styles, bar
+                timings, track change, cover accent, frame loop) moves into
+                <code>render</code> behind effects (B01, V07). The track values go to
+                <code>style</code> as custom properties. <span class="tag dec">D6</span>
+                <span class="tag dec">D10</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/card/logo.ts</code></td>
+              <td class="num">3</td>
+              <td>-</td>
+              <td><span class="tag none">none</span></td>
+              <td>No change.</td>
+            </tr>
+            <tr>
+              <td><code>src/vinyl/vinyl.ts</code></td>
+              <td class="num">205</td>
+              <td>computed, css, keyframes, styled, ThemeProvider</td>
+              <td>
+                <span class="tag">children &times;6</span> <span class="tag">content &times;3</span>
+                <span class="tag">mounted &times;1</span> <span class="tag">html &times;1</span>
+              </td>
+              <td>
+                Same as the card, without the frame loop (V02, V09). <span class="tag dec">D6</span>
+                <span class="tag dec">D10</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/pill/pill.ts</code></td>
+              <td class="num">204</td>
+              <td>computed, css, effect, keyframes, styled, ThemeProvider</td>
+              <td>
+                <span class="tag">children &times;5</span> <span class="tag">content &times;2</span>
+                <span class="tag">mounted &times;1</span> <span class="tag">ref &times;1</span>
+                <span class="tag">html &times;1</span>
+              </td>
+              <td>
+                Same as the card, without the frame loop (V03, V09). The tree of W01.
+                <span class="tag dec">D6</span> <span class="tag dec">D10</span>
+              </td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">List widgets and profile</td>
+            </tr>
+            <tr>
+              <td><code>src/lists/parts.ts</code></td>
+              <td class="num">163</td>
+              <td>styled</td>
+              <td><span class="tag none">none (styled templates)</span></td>
+              <td>
+                Same syntax. The <code>svg</code> rule of <code>Mark</code> at line 59 is one of the
+                three descendant selectors of R9.
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lists/list.ts</code></td>
+              <td class="num">136</td>
+              <td>computed, effect, ThemeProvider</td>
+              <td>
+                <span class="tag">children &times;7</span> <span class="tag">content &times;7</span>
+                <span class="tag">mounted &times;2</span> <span class="tag">setState &times;1</span>
+                <span class="tag">key &times;1</span> <span class="tag">html &times;1</span>
+              </td>
+              <td>
+                The rows are rendered with <code>each(items, render, { by })</code>. The row models
+                of lines 32-35 are new objects on every poll and <code>each</code> keeps a node only
+                for the same object, so the models must be kept stable; <code>link</code>, read once
+                per row at lines 51-52, becomes reactive inside the row (V04, 7.6). This file serves
+                five widgets. <span class="tag dec">D6</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/lists/profile.ts</code></td>
+              <td class="num">95</td>
+              <td>computed, styled, ThemeProvider</td>
+              <td>
+                <span class="tag">children &times;5</span> <span class="tag">content &times;3</span>
+                <span class="tag">mounted &times;1</span> <span class="tag">html &times;1</span>
+              </td>
+              <td>
+                Children as arguments, derived text and attributes as functions; polling stops with
+                the host (V05). <span class="tag dec">D6</span>
+              </td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">
+                Configurator (no widget around it: its styled elements go into the document)
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/configurator/configurator.ts</code></td>
+              <td class="num">381</td>
+              <td>computed, effect, mount, ReadonlySignal, signal, tags</td>
+              <td>
+                <span class="tag">children &times;21</span>
+                <span class="tag">content &times;4</span> <span class="tag">mounted &times;1</span>
+                <span class="tag">setState &times;1</span>
+                <span class="tag">shadow: false &times;3</span>
+              </td>
+              <td>
+                Children as arguments. The preview widget is swapped by a reactive child instead of
+                <code>setState</code> (C03). <code>shadow: false</code> is removed. Derived values
+                that one attribute reads become functions. <span class="tag dec">D6</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/configurator/parts.ts</code></td>
+              <td class="num">153</td>
+              <td>styled</td>
+              <td><span class="tag none">none (styled templates)</span></td>
+              <td>
+                Same syntax. The rules now live in the document, and the layout no longer has hosts
+                between the elements (R7, C01). The <code>iframe</code> and <code>img</code> rules
+                of <code>Pane</code> at lines 110-118 are the third place of R9.
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/configurator/state.ts</code></td>
+              <td class="num">33</td>
+              <td>computed, ReadonlySignal, signal</td>
+              <td><span class="tag none">none</span></td>
+              <td>
+                Its helpers return <code>computed</code> signals that controls read; they stay
+                signals where a <code>$</code> prop or <code>peek()</code> reads them (7.5).
+              </td>
+            </tr>
+            <tr>
+              <td><code>controls/select.ts</code></td>
+              <td class="num">185</td>
+              <td>computed, ReadonlySignal, signal, styled</td>
+              <td>
+                <span class="tag">children &times;3</span> <span class="tag">content &times;1</span>
+                <span class="tag">mounted &times;1</span> <span class="tag">ref &times;1</span>
+              </td>
+              <td>
+                Children as arguments. The outside click listener of <code>mounted</code> moves to
+                an <code>effect</code> that holds it only while the control is open (D15, C05, C06).
+              </td>
+            </tr>
+            <tr>
+              <td><code>controls/color-field.ts</code></td>
+              <td class="num">149</td>
+              <td>computed, ReadonlySignal, signal, styled</td>
+              <td>
+                <span class="tag">children &times;2</span> <span class="tag">mounted &times;1</span>
+                <span class="tag">ref &times;1</span>
+              </td>
+              <td>Same as the select (C05, C06), D15.</td>
+            </tr>
+            <tr>
+              <td><code>controls/text-box.ts</code></td>
+              <td class="num">66</td>
+              <td>effect, ReadonlySignal, styled</td>
+              <td>
+                <span class="tag">mounted &times;1</span> <span class="tag">ref &times;1</span>
+                <span class="tag">oninput &times;1</span>
+              </td>
+              <td>
+                The effect that follows the value leaves <code>mounted</code>.
+                <code>oninput</code> stays: <code>bind</code> exists only for native form controls
+                (7.5).
+              </td>
+            </tr>
+            <tr>
+              <td><code>controls/slider.ts</code></td>
+              <td class="num">155</td>
+              <td>computed, ReadonlySignal, styled</td>
+              <td>
+                <span class="tag">children &times;2</span> <span class="tag">content &times;1</span>
+                <span class="tag">ref &times;1</span>
+              </td>
+              <td>Children as arguments, the value as a function child.</td>
+            </tr>
+            <tr>
+              <td><code>controls/tabs.ts</code></td>
+              <td class="num">69</td>
+              <td>computed, ReadonlySignal, Signal, styled</td>
+              <td>
+                <span class="tag">children &times;1</span> <span class="tag">content &times;1</span>
+                <span class="tag">ref &times;1</span>
+              </td>
+              <td>Children and text as arguments.</td>
+            </tr>
+            <tr>
+              <td><code>controls/toggle.ts</code></td>
+              <td class="num">85</td>
+              <td>computed, ReadonlySignal, styled</td>
+              <td>
+                <span class="tag">children &times;1</span> <span class="tag">content &times;1</span>
+              </td>
+              <td>Children and text as arguments.</td>
+            </tr>
+            <tr>
+              <td><code>controls/button.ts</code></td>
+              <td class="num">35</td>
+              <td>ReadonlySignal, styled</td>
+              <td><span class="tag">content &times;1</span></td>
+              <td>Text as an argument.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>controls/press.ts</code>, <code>controls/tokens.ts</code>,
+                <code>snippets.ts</code>, <code>support.ts</code>
+              </td>
+              <td class="num">25, 15, 54, 103</td>
+              <td>-</td>
+              <td><span class="tag none">none</span></td>
+              <td>No change expected (C04 for the snippets).</td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">Tests (Vitest in happy-dom)</td>
+            </tr>
+            <tr>
+              <td><code>test/deep.ts</code></td>
+              <td class="num">9</td>
+              <td>-</td>
+              <td><span class="tag">walks nested shadow roots</span></td>
+              <td>
+                Used once more to take the baseline lists of <code>data-part</code> from the 2.x
+                build (E07), then removed (T01).
+              </td>
+            </tr>
+            <tr>
+              <td><code>test/widget.test.ts</code></td>
+              <td class="num">155</td>
+              <td>-</td>
+              <td><span class="tag">deepAll &times;4, 11 cases</span></td>
+              <td>
+                Queries <code>host.shadowRoot</code> directly. New cases: contract, isolation, host
+                styles, lifecycle, first paint, <code>cover-colors</code>, rule count (T03).
+              </td>
+            </tr>
+            <tr>
+              <td><code>test/pill-vinyl.test.ts</code></td>
+              <td class="num">87</td>
+              <td>-</td>
+              <td><span class="tag">deepAll &times;1, 5 cases</span></td>
+              <td>
+                Queries <code>host.shadowRoot</code> directly. New cases:
+                <code>cover-colors</code> for both widgets.
+              </td>
+            </tr>
+            <tr>
+              <td><code>test/lists.test.ts</code></td>
+              <td class="num">190</td>
+              <td>-</td>
+              <td><span class="tag">deepAll &times;1, 11 cases</span></td>
+              <td>
+                Queries <code>host.shadowRoot</code> directly. New cases: the same row and image
+                nodes after an equal poll, one changed item, <code>link</code> switched (V04).
+              </td>
+            </tr>
+            <tr>
+              <td><code>test/configurator/configurator.test.ts</code></td>
+              <td class="num">154</td>
+              <td>tags</td>
+              <td>
+                <span class="tag">deepAll &times;11, 13 cases</span>
+                <span class="tag">shadow: false &times;1</span>
+              </td>
+              <td>
+                Queries <code>document</code> directly; the case "uses no native form controls at
+                all" also queries the <code>shadowRoot</code> of the preview widget (C02, T02). New
+                case: listeners on <code>document</code> (C06).
+              </td>
+            </tr>
+            <tr>
+              <td><code>test/configurator/snippets.test.ts</code></td>
+              <td class="num">78</td>
+              <td>-</td>
+              <td><span class="tag none">none, 8 cases</span></td>
+              <td>No change (C04).</td>
+            </tr>
+            <tr class="group">
+              <td colspan="5">Outside the package</td>
+            </tr>
+            <tr>
+              <td>Fixture pages and the comparison script</td>
+              <td class="num">-</td>
+              <td>-</td>
+              <td><span class="tag">new</span></td>
+              <td>
+                A clean page and the hostile page (blocks H1-H3), both builds, frozen clock, paused
+                animations; run in the Shuriken browser pane, Safari by hand by the owner (7.3,
+                7.4). Where they live is set in the plan. <span class="tag dec">D9</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>README.md</code>, <code>docs/architecture.md</code></td>
+              <td class="num">-</td>
+              <td>-</td>
+              <td><span class="tag">describe the 2.x structure</span></td>
+              <td>
+                The table "Built on ECMact", the measured size of <code>widget.js</code> (P01, no
+                limit), how a part is reached (E07), the paragraphs "Styles" and "Layout" (M03).
+                <span class="tag dec">D7</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>packages/shared</code>, <code>packages/worker</code></td>
+              <td class="num">-</td>
+              <td>-</td>
+              <td><span class="tag none">do not import ecmact</span></td>
+              <td>
+                No change (E08); <code>parseOptions</code> stays as it is.
+                <span class="tag dec">D4</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>

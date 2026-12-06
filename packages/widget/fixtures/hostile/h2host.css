@@ -1,0 +1,13 @@
+/* The non-important host rule of H2 alone. It must lose to the inline styles of the host (S06). */
+spotify-widget,
+spotify-vinyl,
+spotify-pill,
+spotify-recent,
+spotify-top-tracks,
+spotify-top-artists,
+spotify-queue,
+spotify-playlists,
+spotify-profile {
+  width: 50px;
+  display: inline;
+}

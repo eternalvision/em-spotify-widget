@@ -1,4 +1,4 @@
-import { effect, type ReadonlySignal, styled } from 'ecmact';
+import { effect, styled } from 'ecmact';
 import { tokens } from '#widget/configurator/controls/tokens.ts';
 
 export const Editable = styled.div`
@@ -30,8 +30,8 @@ export const Editable = styled.div`
 
 interface TextBoxConfig {
   label: string;
-  placeholder: string | ReadonlySignal<string>;
-  value: ReadonlySignal<string>;
+  placeholder: string | (() => string);
+  value: () => string;
   onChange: (value: string) => void;
 }
 
@@ -45,15 +45,14 @@ export const TextBox = ({ label, placeholder, value, onChange }: TextBoxConfig) 
     spellcheck: 'false',
     ref: (element) => {
       editor = element;
-      element.textContent = value.peek();
-    },
-    mounted: () =>
+      // a text that is already what the value says is left alone, so the caret stays while typing
       effect(() => {
-        const next = value.value;
-        if (editor && editor.textContent !== next) {
-          editor.textContent = next;
+        const next = value();
+        if (element.textContent !== next) {
+          element.textContent = next;
         }
-      }),
+      });
+    },
     oninput: () => {
       onChange(editor?.textContent ?? '');
     },

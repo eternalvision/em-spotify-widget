@@ -50,18 +50,17 @@ export const Card = styled.a<{
   cursor: ${(props) => (props.$linked ? 'pointer' : 'default')};
 
   &:focus-visible {
-    outline: 2px solid var(--widget-accent, ${themed('accent')});
+    outline: 2px solid var(--widget-accent, var(--_accent));
     outline-offset: 2px;
   }
 `;
 
-export const Backdrop = styled.div<{ $image?: string }>`
+export const Backdrop = styled.div<{ $shown?: boolean }>`
   position: absolute;
   inset: 0;
   z-index: -1;
-  display: ${(props) => (props.$image ? 'block' : 'none')};
-  background-image: ${(props) =>
-    props.$image ? `url("${props.$image.replace(/["\\]/g, '')}")` : 'none'};
+  display: ${(props) => (props.$shown ? 'block' : 'none')};
+  background-image: var(--_cover, none);
   background-position: center;
   background-size: cover;
   filter: blur(22px);
@@ -101,7 +100,7 @@ export const Cover = styled.div<{
   box-shadow: ${(props) =>
     props.$bleed || props.$square
       ? 'none'
-      : `0 18px 36px -20px color-mix(in srgb, var(--widget-accent, ${themed('accent')(props)}) 45%, transparent)`};
+      : '0 18px 36px -20px color-mix(in srgb, var(--widget-accent, var(--_accent)) 45%, transparent)'};
   overflow: hidden;
   background: ${themed('track')};
 `;
@@ -164,7 +163,7 @@ export const Dot = styled.span<{ $state?: string }>`
   height: 8px;
   border-radius: 50%;
   background: ${(props) =>
-    props.$state === 'paused' ? 'transparent' : `var(--widget-accent, ${themed('accent')(props)})`};
+    props.$state === 'paused' ? 'transparent' : 'var(--widget-accent, var(--_accent))'};
   box-shadow: ${(props) =>
     props.$state === 'paused' ? `inset 0 0 0 2px ${themed('dim')(props)}` : 'none'};
   ${(props) => props.$state === 'playing' && pulsing}
@@ -186,7 +185,7 @@ export const Logo = styled.span<{ $hidden?: boolean }>`
   flex: none;
   margin-left: auto;
 
-  svg {
+  > svg {
     width: 18px;
     height: 18px;
     fill: ${themed('dim')};
@@ -232,7 +231,7 @@ export const Bar = styled.div<{ $live?: boolean }>`
   min-width: 0;
   height: 100%;
   border-radius: 99px;
-  background: var(--widget-bars, ${themed('bars')});
+  background: var(--widget-bars, var(--_bars));
   opacity: 0.28;
   transform: scaleY(var(--lo, 0.3));
   ${(props) => props.$live && swaying}
@@ -269,5 +268,5 @@ export const Fill = styled.div`
   width: 0;
   height: 100%;
   border-radius: 2px;
-  background: var(--widget-progress, ${themed('progress')});
+  background: var(--widget-progress, var(--_progress));
 `;

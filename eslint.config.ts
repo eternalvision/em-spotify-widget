@@ -10,6 +10,7 @@ export default defineConfig([
     '**/node_modules',
     '**/worker-configuration.d.ts',
     '**/.wrangler',
+    '**/*.local',
   ]),
 
   js.configs.recommended,

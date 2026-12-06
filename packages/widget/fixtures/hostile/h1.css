@@ -1,0 +1,23 @@
+/* H1 - selectors aimed at the inside of a widget. Must have no effect at all (S02). */
+section > * * {
+  box-sizing: content-box !important;
+  margin: 7px !important;
+  padding: 3px !important;
+}
+a,
+div,
+span,
+img,
+svg {
+  display: inline !important;
+  color: red !important;
+  background: yellow !important;
+  border: 2px dashed blue !important;
+}
+[data-part] {
+  display: none !important;
+}
+[class^='em-'],
+[class*=' em-'] {
+  visibility: hidden !important;
+}

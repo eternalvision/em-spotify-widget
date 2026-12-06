@@ -40,12 +40,13 @@ Bad values fall back to defaults and numbers are clamped, so an address typed by
 
 ## The widgets
 
-Each widget is a custom element made with `defineWidget`. Its attributes arrive as signals, and `parseOptions` turns them into one `computed` options object. Everything below reacts to that object, so changing an attribute on a live page updates the widget without a reload.
+Each widget is a custom element made with `defineWidget`. Its attributes are read raw from the host element (`lib/props.ts` gives one reader that also makes the calling `computed` follow the attribute), and `parseOptions` turns them into one `computed` options object. Everything below reacts to that object, so changing an attribute on a live page updates the widget without a reload.
 
-- **Data.** `lib/poller.ts` polls the Worker with `createHttp` (timeout, one retry, cancellation). It pauses while the tab is hidden and resumes at once when it is shown. List widgets share `lib/live.ts`, which keeps the data and a `failed` flag as signals.
-- **State.** The now playing widgets keep their state in a `createStore`; its `select` gives the signals the markup binds to.
-- **Styles.** Parts are `styled` components. `ThemeProvider` carries the resolved palette, radius, padding, gap and font, so a template reads `theme.accent` and restyles when the theme signal changes. A page can still override the look with `--widget-*` custom properties.
-- **Layout.** Styled components each get their own Shadow DOM. A shared stylesheet (`configure({ styles })`) sets `:host { display: contents }`, so the ECMact hosts disappear from the layout and the real elements sit in one flex or grid container.
+- **Data.** `lib/poller.ts` polls the Worker with `createHttp` (timeout, one retry, cancellation). It pauses while the tab is hidden and resumes at once when it is shown. List widgets share `lib/live.ts`, which keeps the data and a `failed` flag as signals; rows are kept by `each` under the key `<url>#<n>`; the rank, the subtitle and the meta text are signals inside a row, and `link` is one `linked` signal shared by the rows of the widget, so a poll with an equal answer keeps the same nodes. Values derived from the track compare with `Object.is`, so an equal poll writes only the progress.
+- **State.** The now playing widgets keep their state in a `createStore` (`lib/player.ts`); the markup reads its value and calls its actions from the store itself.
+- **Lifetime.** A resource that never restarts (the poller of a now playing widget, the frame loop, the stop of the track-change timer) is started with `whileConnected` in `lib/common.ts`: an `effect` owned by the widget, so it stops when the element leaves the page and starts clean when it is put back. What must restart or follows a signal (the poller of a list, which follows its query; the cover accent; the effect that runs the track change and so owns its timer) is an effect created at the top level of the builder, so it is owned by the widget as well and stops with it.
+- **Styles.** Parts are `styled` elements. `ThemeProvider` carries the resolved palette, radius, padding, gap and font, so a template reads `theme.accent`. Values that follow the track (the colors taken from the cover and the cover address behind the card) are internal custom properties set on the root part, so the number of CSS rules does not grow while a widget plays. A page can still override the look with `--widget-*` custom properties.
+- **Layout.** One shadow root per widget; `tags` and `styled` elements are plain elements inside it, with no host of their own. The widget sets its own display, width, max width, opacity and transition inline on the host element. Selectors of a page do not reach into the shadow root; inherited properties (`text-align`, `letter-spacing`, `text-transform`, `line-height`) still cross it.
 - **Fade in.** A widget stays transparent until the first answer (or the first failure) arrives, so it never flashes "Not playing" while it loads.
 
 ### The now playing card
@@ -54,7 +55,7 @@ Each widget is a custom element made with `defineWidget`. Its attributes arrive 
 - The bars are also the progress. A frame loop lights the played ones and updates the listening bar and the times between polls; the next poll only corrects the position. `wave-progress` and `progress` are separate parts of `hide`: the first lights every bar, the second removes the listening bar and the times.
 - Three layouts: `vertical`, `horizontal` and `square`. In the square one the cover is absolute and fills the card, a `Scrim` layer fades the card background over its top and bottom, the status row is pinned to the top and the text sits at the bottom. It applies only while a track is known, so the idle card stays compact. `cover-blur` and `cover-bleed` do not apply to it.
 - Track change (`lib/swap.ts`): when the track id changes, the text rows rise in one after another (Web Animations API, skipped with `prefers-reduced-motion`), the backdrop fades in, and a ghost copy of the previous cover is laid over the new one and fades out, which is a cross-fade.
-- `cover-colors` reads the cover on a canvas (`lib/cover-color.ts`) and takes an accent with the shared `accentOfPixels`. The Worker uses the same function on the decoded JPEG for the image.
+- `cover-colors` reads the small cover image (`thumbUrl`, else `coverUrl`) on a canvas (`lib/cover-color.ts`) and takes an accent with the shared `accentOfPixels`. The Worker uses the same function on the decoded JPEG for the image.
 - `cover-blur` and `cover-bleed` are plain styled-component states: a blurred backdrop layer and a zero-padding card with the spacing moved to the body.
 
 ## The Worker
@@ -75,3 +76,7 @@ Each widget is a custom element made with `defineWidget`. Its attributes arrive 
 ## Checks
 
 `npm run check` runs typecheck, ESLint, Prettier and all Vitest suites (the widget in happy-dom, the Worker and the shared package in Node). The Worker tests stub `fetch` for Spotify and use a small in-memory KV.
+
+### Comparing two builds
+
+`packages/widget/fixtures` holds fixture pages with a frozen clock, hostile stylesheets and two scripts: `npm run capture` drives the Shuriken browser pane and writes a JSON capture (boxes and computed styles of every part) and a screenshot per scenario, and `npm run compare` compares two folders of captures. `npm run fixtures` serves the pages on port 5190 from the git-ignored `.compare.local/`; the 2.x baseline lives in the ignored `.baseline.local/`. The result of the migration comparison is `docs/sessions/06122026-Ecmact3Migration/comparison-report.html`.

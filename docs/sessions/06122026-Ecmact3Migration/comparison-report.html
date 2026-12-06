@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Comparison of the 2.x and 3.x builds</title>
+    <style>
+      body {
+        font:
+          14px/1.45 -apple-system,
+          Segoe UI,
+          Helvetica,
+          Arial,
+          sans-serif;
+        max-width: 1180px;
+        margin: 24px auto;
+        padding: 0 16px;
+        color: #1b1b1b;
+      }
+      table {
+        border-collapse: collapse;
+        margin: 8px 0 20px;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 4px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f0f0f0;
+      }
+      .ok {
+        background: #e6f6e6;
+      }
+      .bad {
+        background: #fde8e8;
+      }
+      .warn {
+        background: #fff4d6;
+      }
+      code {
+        background: #f3f3f3;
+        padding: 0 3px;
+      }
+      .shots {
+        font-size: 12px;
+        color: #555;
+      }
+      h2 {
+        margin-top: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Comparison of the 2.x and 3.x builds (US4.1)</h1>
+    <p>
+      Engine of the pane:
+      <code
+        >Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)
+        Chrome/152.0.0.0 Safari/537.36</code
+      >. Collector and fixtures hash: <code>fefd5b2769073e0c</code> (the same for every capture of
+      both builds). Baseline: <code>ecmact</code> 2.6.1 at commit 8da9e90. New build:
+      <code>ecmact</code> 3.1.1, working tree of <code>feature/1-ecmact-3-migration</code>. Viewport
+      900 x 700, frozen clock, paused animations. Date of the run: 2026-12-06. All captures:
+      <code>.compare.local/captures/&lt;build&gt;/&lt;variant&gt;/&lt;scenario&gt;.json</code> and
+      <code>.png</code> (git-ignored); sample data only.
+    </p>
+
+    <h2>1. Result in short</h2>
+    <table>
+      <tr>
+        <th>Block</th>
+        <th>Compared</th>
+        <th>Result</th>
+      </tr>
+      <tr>
+        <td>AC-01 parity, clean page, 2.x against 3.x (tolerance 0.5 px)</td>
+        <td>21 widget scenarios (N8 is 3.x only) + G1, G2, G2b, G3</td>
+        <td class="ok">0 differences</td>
+      </tr>
+      <tr>
+        <td>AC-02 isolation, 3.x clean against H1, widgets N, V, P, L, F</td>
+        <td>22 scenarios</td>
+        <td class="ok">0 differences</td>
+      </tr>
+      <tr>
+        <td>AC-02 on the configurator G1-G3 (not a widget, intended difference 7)</td>
+        <td>4 scenarios</td>
+        <td class="warn">
+          5087 property differences, 4 of 4 scenarios; 2.x clean against H1 has 863. Accepted:
+          intended difference 7 (D24)
+        </td>
+      </tr>
+      <tr>
+        <td>AC-03 S05, H1 + H2 + H3, 2.x against 3.x, widgets</td>
+        <td>21 scenarios</td>
+        <td class="ok">0 differences</td>
+      </tr>
+      <tr>
+        <td>AC-03 S05 on the configurator G1-G3 (intended difference 7)</td>
+        <td>4 scenarios</td>
+        <td class="warn">
+          6313 property differences, 4 of 4 scenarios. Accepted: intended difference 7 (D24)
+        </td>
+      </tr>
+      <tr>
+        <td>
+          AC-04 S06, host rule without <code>!important</code> only, host of 3.x against clean (2.x
+          reference: 0 differences)
+        </td>
+        <td>22 widget hosts</td>
+        <td class="ok">0 differences of the host box or style</td>
+      </tr>
+      <tr>
+        <td>AC-05 the check can fail, 3.x clean against H1 + H2 + H3</td>
+        <td>26 scenarios</td>
+        <td class="ok">
+          26 scenarios differ; N1: host box.x 8 to 47, <code>text-align</code>,
+          <code>text-transform</code>, <code>font-style</code> of the title
+        </td>
+      </tr>
+      <tr>
+        <td>Determinism, stored 2.x baseline against a new 2.x capture, clean and H1 + H2 + H3</td>
+        <td>25 + 25</td>
+        <td class="ok">0 + 0 differences</td>
+      </tr>
+    </table>
+
+    <h2>2. Differences found outside the first six intended ones (AC-14)</h2>
+    <p>
+      Both were reported to the coordinator, who accepted them under D24 (specification 1.4,
+      intended differences 7 and 8). No widget code was changed. AC-02, AC-03 and AC-09 are met
+      under D24: AC-02 and AC-03 count the widget scenarios only, and the configurator G1-G3 is not
+      held to S02 and S05.
+    </p>
+    <table>
+      <tr>
+        <th>No</th>
+        <th>Scenario, part, property</th>
+        <th>Values</th>
+        <th>Explanation</th>
+        <th>Evidence</th>
+      </tr>
+      <tr class="warn">
+        <td>U1 = intended 7 (D24)</td>
+        <td>
+          G1, G2, G2b, G3 (the configurator), every part, on a page with H1 and with H1 + H2 + H3
+        </td>
+        <td>
+          H1 against clean, 3.x: 5087 property differences; 2.x: 863. 2.x against 3.x under H1 + H2
+          + H3: 6313. For example G1 <code>card#0</code> box.x -368 (2.x) against -846 (3.x); with
+          H1 the 3.x page collapses to one small box because
+          <code>[data-part]{display:none !important}</code> matches the plain elements of the page
+        </td>
+        <td>
+          In 3.x the controls are plain elements in the document, so the selectors of the page reach
+          them (risk R7 of the specification). In 2.x every styled element was a component host with
+          a shadow root, which shielded the inside. The widgets (N, V, P, L, F) are not affected:
+          their 0 differences above. The configurator is the project's own page and has no
+          stylesheet of its own, so this shows only with the synthetic hostile CSS. Accepted under
+          D24 as intended difference 7; AC-02 and AC-03 count the widget scenarios only.
+        </td>
+        <td>2x/h123/G1.png against 3x/h123/G1.png; 3x/h1/G1.png; 2x/h1/G1.png</td>
+      </tr>
+      <tr class="warn">
+        <td>U2 = intended 8 (D24)</td>
+        <td>
+          N1 track change filmstrip, part <code>cover</code> (the ghost of the previous cover),
+          animation count
+        </td>
+        <td>
+          2.x: 7 animations (title, artist, album, equalizer, progress, backdrop, cover ghost); 3.x:
+          6. The six common animations are equal frame by frame at 0, 150, 300, 520 and 650 ms
+          (boxes, opacity and transform)
+        </td>
+        <td>
+          When the next track has the same cover address, 3.x does not fire a
+          <code>load</code> event on the unchanged <code>src</code>, so the ghost is not created;
+          2.x sets the attribute again and the ghost of an identical image fades over the identical
+          image, which cannot be seen. With a different cover address (checked by hand in the page,
+          covers <code>/cover.svg?c=2</code> and <code>?c=3</code>) both builds create the ghost
+          animation. Visually no difference found; accepted under D24 as intended difference 8.
+        </td>
+        <td>.baseline.local/captures/2x/filmstrip/, .compare.local/captures/3x/filmstrip/</td>
+      </tr>
+    </table>
+
+    <h2>3. Per scenario</h2>
+    <p>
+      Columns: A clean page 2.x against 3.x; B 3.x clean against H1; C 2.x against 3.x with H1 + H2
+      + H3; D host of 3.x with the host rule only against clean; E 3.x clean against H1 + H2 + H3
+      (must differ). "max" is the largest difference of a box value in px. Screenshots are in
+      <code>.compare.local/captures/</code> (and <code>.baseline.local/captures/2x/</code> for the
+      first 2.x run).
+    </p>
+    <table>
+      <tr>
+        <th>Scenario</th>
+        <th>A parity</th>
+        <th>B isolation (H1)</th>
+        <th>C S05 (H1+H2+H3)</th>
+        <th>D host rule</th>
+        <th>E differs</th>
+        <th>Screenshots</th>
+      </tr>
+      <tr>
+        <td>F1</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">67 diff, max 42 px</td>
+        <td class="shots">2x/clean/F1.png, 3x/clean/F1.png; h123: 2x, 3x/h123/F1.png</td>
+      </tr>
+      <tr>
+        <td>F2</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">57 diff, max 39 px</td>
+        <td class="shots">2x/clean/F2.png, 3x/clean/F2.png; h123: 2x, 3x/h123/F2.png</td>
+      </tr>
+      <tr>
+        <td>G1</td>
+        <td class="ok">equal</td>
+        <td class="bad">1243 diff, max 1039.492 px</td>
+        <td class="bad">1550 diff, max 2090.352 px</td>
+        <td class="ok">equal</td>
+        <td class="bad">2779 diff, max 1833.992 px</td>
+        <td class="shots">2x/clean/G1.png, 3x/clean/G1.png; h123: 2x, 3x/h123/G1.png</td>
+      </tr>
+      <tr>
+        <td>G2</td>
+        <td class="ok">equal</td>
+        <td class="bad">1249 diff, max 1039.492 px</td>
+        <td class="bad">1556 diff, max 2090.352 px</td>
+        <td class="ok">equal</td>
+        <td class="bad">2785 diff, max 1833.992 px</td>
+        <td class="shots">2x/clean/G2.png, 3x/clean/G2.png; h123: 2x, 3x/h123/G2.png</td>
+      </tr>
+      <tr>
+        <td>G2b</td>
+        <td class="ok">equal</td>
+        <td class="bad">1247 diff, max 1039.492 px</td>
+        <td class="bad">1549 diff, max 1910.352 px</td>
+        <td class="ok">equal</td>
+        <td class="bad">2778 diff, max 1833.992 px</td>
+        <td class="shots">2x/clean/G2b.png, 3x/clean/G2b.png; h123: 2x, 3x/h123/G2b.png</td>
+      </tr>
+      <tr>
+        <td>G3</td>
+        <td class="ok">equal</td>
+        <td class="bad">1348 diff, max 938 px</td>
+        <td class="bad">1658 diff, max 2090.352 px</td>
+        <td class="ok">equal</td>
+        <td class="bad">2751 diff, max 1914.5 px</td>
+        <td class="shots">2x/clean/G3.png, 3x/clean/G3.png; h123: 2x, 3x/h123/G3.png</td>
+      </tr>
+      <tr>
+        <td>L1</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">324 diff, max 229 px</td>
+        <td class="shots">2x/clean/L1.png, 3x/clean/L1.png; h123: 2x, 3x/h123/L1.png</td>
+      </tr>
+      <tr>
+        <td>L2</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">331 diff, max 229 px</td>
+        <td class="shots">2x/clean/L2.png, 3x/clean/L2.png; h123: 2x, 3x/h123/L2.png</td>
+      </tr>
+      <tr>
+        <td>L3</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">291 diff, max 229 px</td>
+        <td class="shots">2x/clean/L3.png, 3x/clean/L3.png; h123: 2x, 3x/h123/L3.png</td>
+      </tr>
+      <tr>
+        <td>L4</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">324 diff, max 229 px</td>
+        <td class="shots">2x/clean/L4.png, 3x/clean/L4.png; h123: 2x, 3x/h123/L4.png</td>
+      </tr>
+      <tr>
+        <td>L5</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">297 diff, max 48.493 px</td>
+        <td class="shots">2x/clean/L5.png, 3x/clean/L5.png; h123: 2x, 3x/h123/L5.png</td>
+      </tr>
+      <tr>
+        <td>L6</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">58 diff, max 59.5 px</td>
+        <td class="shots">2x/clean/L6.png, 3x/clean/L6.png; h123: 2x, 3x/h123/L6.png</td>
+      </tr>
+      <tr>
+        <td>L7</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">58 diff, max 59.5 px</td>
+        <td class="shots">2x/clean/L7.png, 3x/clean/L7.png; h123: 2x, 3x/h123/L7.png</td>
+      </tr>
+      <tr>
+        <td>N1</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">419 diff, max 75.02300000000001 px</td>
+        <td class="shots">2x/clean/N1.png, 3x/clean/N1.png; h123: 2x, 3x/h123/N1.png</td>
+      </tr>
+      <tr>
+        <td>N2</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">421 diff, max 47 px</td>
+        <td class="shots">2x/clean/N2.png, 3x/clean/N2.png; h123: 2x, 3x/h123/N2.png</td>
+      </tr>
+      <tr>
+        <td>N3</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">453 diff, max 63.17899999999999 px</td>
+        <td class="shots">2x/clean/N3.png, 3x/clean/N3.png; h123: 2x, 3x/h123/N3.png</td>
+      </tr>
+      <tr>
+        <td>N4</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">414 diff, max 75.02300000000001 px</td>
+        <td class="shots">2x/clean/N4.png, 3x/clean/N4.png; h123: 2x, 3x/h123/N4.png</td>
+      </tr>
+      <tr>
+        <td>N5</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">420 diff, max 75.02300000000001 px</td>
+        <td class="shots">2x/clean/N5.png, 3x/clean/N5.png; h123: 2x, 3x/h123/N5.png</td>
+      </tr>
+      <tr>
+        <td>N6</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">408 diff, max 81.35900000000001 px</td>
+        <td class="shots">2x/clean/N6.png, 3x/clean/N6.png; h123: 2x, 3x/h123/N6.png</td>
+      </tr>
+      <tr>
+        <td>N7</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">419 diff, max 81.35900000000001 px</td>
+        <td class="shots">2x/clean/N7.png, 3x/clean/N7.png; h123: 2x, 3x/h123/N7.png</td>
+      </tr>
+      <tr>
+        <td>N8</td>
+        <td>3.x only</td>
+        <td class="ok">equal</td>
+        <td>3.x only</td>
+        <td class="ok">equal</td>
+        <td class="bad">419 diff, max 75.02300000000001 px</td>
+        <td class="shots">3x/clean/N8.png; h123: 3x/h123/N8.png</td>
+      </tr>
+      <tr>
+        <td>P1</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">44 diff, max 39 px</td>
+        <td class="shots">2x/clean/P1.png, 3x/clean/P1.png; h123: 2x, 3x/h123/P1.png</td>
+      </tr>
+      <tr>
+        <td>P2</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">44 diff, max 39 px</td>
+        <td class="shots">2x/clean/P2.png, 3x/clean/P2.png; h123: 2x, 3x/h123/P2.png</td>
+      </tr>
+      <tr>
+        <td>P3</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">50 diff, max 42 px</td>
+        <td class="shots">2x/clean/P3.png, 3x/clean/P3.png; h123: 2x, 3x/h123/P3.png</td>
+      </tr>
+      <tr>
+        <td>V1</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">67 diff, max 75.02300000000001 px</td>
+        <td class="shots">2x/clean/V1.png, 3x/clean/V1.png; h123: 2x, 3x/h123/V1.png</td>
+      </tr>
+      <tr>
+        <td>V2</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="ok">equal</td>
+        <td class="bad">72 diff, max 63.17899999999999 px</td>
+        <td class="shots">2x/clean/V2.png, 3x/clean/V2.png; h123: 2x, 3x/h123/V2.png</td>
+      </tr>
+    </table>
+    <p>
+      For G1-G3 the parts without <code>data-part</code> (<code>img:</code>, <code>iframe:</code>)
+      are numbered by position, then text and style (<code>--sort-unnamed</code> of
+      <code>compare.ts</code>): the 2.x build walks nested shadow roots, so the same images came in
+      another order. In G3 the iframe and the image are compared by their boxes and styles only. N8
+      has no 2.x side (new behaviour).
+    </p>
+
+    <h2>4. Other checks</h2>
+    <table>
+      <tr>
+        <th>AC</th>
+        <th>What</th>
+        <th>Result</th>
+      </tr>
+      <tr>
+        <td>AC-06 first paint (V08)</td>
+        <td>
+          Script before and script after the element, scenarios N1, N8, V1, P1, L1, F1; every clean
+          capture also carries the record
+        </td>
+        <td class="ok">
+          3.x: 7 to 59 styled elements per scenario; elements without class 0, without a rule in the
+          shadow root 0, rules containing <code>undefined</code> 0, in 22 clean captures and 6
+          captures with the script after the element. Files: <code>firstPaint</code> in the JSON,
+          <code>3x/after/</code>
+        </td>
+      </tr>
+      <tr>
+        <td>AC-07 cover-colors (N8)</td>
+        <td>Accent of the sample cover; unreadable cover</td>
+        <td class="ok">
+          The bars, dot and fill of N8 are <code>rgb(146, 57, 198)</code> (#9239c6). Expected: the
+          cover pixels drawn to a 16 x 16 canvas by a separate script in the page, then
+          <code>accentOfPixels</code> in Node: #9239c6. With a missing file and with a cross-origin
+          address that cannot be read the colors fall back to the theme (<code
+            >rgb(29, 185, 84)</code
+          >); the next readable cover brings the accent back
+        </td>
+      </tr>
+      <tr>
+        <td>AC-08 custom properties (E06)</td>
+        <td>N7 against baseline; public color against cover color in N8</td>
+        <td class="ok">
+          N7 equals 2.x (block A). In N8 with <code>--widget-accent</code>,
+          <code>--widget-bars</code>, <code>--widget-progress</code> set on the host, the dot is
+          #ff00aa, the unlit bars #00ccaa and the lit bars #aa66ff: the public color wins
+        </td>
+      </tr>
+      <tr>
+        <td>AC-09 track change (V07)</td>
+        <td>Filmstrip of N1, 5 times, with and without reduced motion</td>
+        <td class="ok">
+          Met under D24: six animations equal frame by frame (boxes, opacity, transform); the
+          seventh (cover ghost) exists only in 2.x for an unchanged cover, intended difference 8.
+          With reduced motion 0 animations in both builds
+        </td>
+      </tr>
+      <tr>
+        <td>AC-10 rule count (P02)</td>
+        <td>50 track changes, each with another cover color, <code>cover-colors</code> on</td>
+        <td class="ok">
+          Rules in the shadow root: card 32 / 32 / 32 (second track / after 50 / min = max), vinyl
+          20 / 20, pill 15 / 15; 50 distinct accents seen; the document has 0 adopted sheets, 0
+          style sheets and 0 style elements before and after
+        </td>
+      </tr>
+      <tr>
+        <td>AC-11 console (T05)</td>
+        <td>Console of every 3.x capture</td>
+        <td class="ok">
+          All 110 console files of the 3.x captures (clean, H1, H1 + H2 + H3, host rule, script
+          after): no line with <code>ecmact:</code>, no uncaught error, nothing but the start marker
+        </td>
+      </tr>
+      <tr>
+        <td>AC-12 /embed</td>
+        <td>Mock Worker on port 8790 (started and stopped by this session)</td>
+        <td class="ok">
+          <code>/embed?widget=now-playing</code>: <code>spotify-widget</code>, 57 parts, title
+          shown, opacity 1; <code>/embed?widget=recent</code>: <code>spotify-recent</code>, 36
+          parts, 5 rows. Both load <code>/widget.js</code> and call <code>/api/...</code> on the
+          origin of the script (127.0.0.1:8790).
+          <code>git diff --stat main -- packages/shared packages/worker</code> is empty.
+          Screenshots: <code>3x/embed/</code>
+        </td>
+      </tr>
+      <tr>
+        <td>V04 rows between polls</td>
+        <td>Equal answer, second poll</td>
+        <td class="ok">
+          3.x keeps 5 of 5 rows, 5 of 5 images, 50 of 50 elements in all five lists. 2.x: rows 5/5,
+          images 0/5, elements 28/98
+        </td>
+      </tr>
+    </table>
+
+    <h2>5. Sizes (P01, D7: measured, no limit)</h2>
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Build</th>
+        <th>Raw bytes</th>
+        <th><code>gzip -9</code> bytes</th>
+      </tr>
+      <tr>
+        <td rowspan="3"><code>widget.js</code></td>
+        <td>2.x (ecmact 2.6.1)</td>
+        <td>58,704</td>
+        <td>19,833</td>
+      </tr>
+      <tr>
+        <td>3.x (ecmact 3.1.1)</td>
+        <td>67,408</td>
+        <td>23,535</td>
+      </tr>
+      <tr>
+        <td>difference</td>
+        <td>+8,704 (+14.8 %)</td>
+        <td>+3,702 (+18.7 %)</td>
+      </tr>
+      <tr>
+        <td rowspan="3">configurator chunk</td>
+        <td>2.x</td>
+        <td>78,489</td>
+        <td>25,635</td>
+      </tr>
+      <tr>
+        <td>3.x</td>
+        <td>86,622</td>
+        <td>29,284</td>
+      </tr>
+      <tr>
+        <td>difference</td>
+        <td>+8,133 (+10.4 %)</td>
+        <td>+3,649 (+14.2 %)</td>
+      </tr>
+    </table>
+    <p>
+      P03: the built <code>widget.js</code> contains neither <code>popstate</code> nor
+      <code>pushState</code> (0 matches).
+    </p>
+    <p>
+      Not verified here: Safari and Firefox (the owner checks Safari by hand), the CORS header of
+      <code>i.scdn.co</code> for <code>cover-colors</code> (the test covers a same-origin cover and
+      unreadable addresses).
+    </p>
+  </body>
+</html>

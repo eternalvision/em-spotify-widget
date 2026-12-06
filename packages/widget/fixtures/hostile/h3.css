@@ -1,0 +1,8 @@
+/* H3 - inherited properties. They cross a shadow boundary with 2.x as well (D3, S05). */
+body {
+  font: italic 22px/3 cursive;
+  color: purple;
+  text-align: right;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}

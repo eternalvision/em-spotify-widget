@@ -1,4 +1,4 @@
-import { computed, type ReadonlySignal, styled } from 'ecmact';
+import { styled } from 'ecmact';
 import { clamp, tokens } from '#widget/configurator/controls/tokens.ts';
 
 const Track = styled.div`
@@ -66,14 +66,14 @@ interface SliderConfig {
   min: number;
   max: number;
   step: number;
-  value: ReadonlySignal<number>;
+  value: () => number;
   onChange: (value: number) => void;
 }
 
 export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig) => {
   let track: HTMLElement | undefined;
   const dragging = { value: false };
-  const percent = computed(() => `${((value.value - min) / (max - min)) * 100}%`);
+  const percent = (): string => `${((value() - min) / (max - min)) * 100}%`;
 
   const set = (next: number): void => {
     onChange(clamp(Math.round(next / step) * step, min, max));
@@ -89,14 +89,14 @@ export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig)
     switch (key) {
       case 'ArrowRight':
       case 'ArrowUp':
-        return value.peek() + step;
+        return value() + step;
       case 'ArrowLeft':
       case 'ArrowDown':
-        return value.peek() - step;
+        return value() - step;
       case 'PageUp':
-        return value.peek() + (max - min) / 10;
+        return value() + (max - min) / 10;
       case 'PageDown':
-        return value.peek() - (max - min) / 10;
+        return value() - (max - min) / 10;
       case 'Home':
         return min;
       case 'End':
@@ -113,9 +113,9 @@ export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig)
     }
   };
 
-  return Row({
-    children: [
-      Track({
+  return Row(
+    Track(
+      {
         ref: (element) => {
           track = element;
         },
@@ -135,21 +135,19 @@ export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig)
         onpointercancel: () => {
           dragging.value = false;
         },
-        children: [
-          Fill({ style: { width: percent } }),
-          Thumb({
-            role: 'slider',
-            tabindex: 0,
-            'aria-label': label,
-            'aria-valuemin': min,
-            'aria-valuemax': max,
-            'aria-valuenow': value,
-            style: { left: percent },
-            onkeydown: keydown,
-          }),
-        ],
+      },
+      Fill({ style: { width: percent } }),
+      Thumb({
+        role: 'slider',
+        tabindex: 0,
+        'aria-label': label,
+        'aria-valuemin': min,
+        'aria-valuemax': max,
+        'aria-valuenow': value,
+        style: { left: percent },
+        onkeydown: keydown,
       }),
-      Output({ content: computed(() => String(value.value)) }),
-    ],
-  });
+    ),
+    Output(() => String(value())),
+  );
 };

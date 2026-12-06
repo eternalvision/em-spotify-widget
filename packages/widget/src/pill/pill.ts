@@ -1,11 +1,11 @@
-import { texts } from '@em-spotify/shared/texts';
 import { barTimings } from '@em-spotify/shared/equalizer';
-import { computed, css, effect, keyframes, styled, ThemeProvider } from 'ecmact';
+import { texts } from '@em-spotify/shared/texts';
+import { computed, css, keyframes, styled, ThemeProvider } from 'ecmact';
 import { logoMarkup } from '#widget/card/logo.ts';
 import { Line, Logo } from '#widget/card/parts.ts';
-import { createCommon } from '#widget/lib/common.ts';
+import { createCommon, hiddenWhenIdle, hides, timingStyle } from '#widget/lib/common.ts';
 import { createNowPlaying, followCoverAccent } from '#widget/lib/now-playing.ts';
-import type { Props } from '#widget/lib/props.ts';
+import type { Builder } from '#widget/lib/props.ts';
 
 interface Themed {
   theme: Record<string, unknown>;
@@ -49,7 +49,7 @@ const Capsule = styled.a<{ $linked?: boolean }>`
   cursor: ${(props) => (props.$linked ? 'pointer' : 'default')};
 
   &:focus-visible {
-    outline: 2px solid var(--widget-accent, ${themed('accent')});
+    outline: 2px solid var(--widget-accent, var(--_accent));
     outline-offset: 2px;
   }
 `;
@@ -92,7 +92,7 @@ const MeterBar = styled.span<{ $playing?: boolean }>`
   width: 3px;
   height: 100%;
   border-radius: 99px;
-  background: var(--widget-bars, ${themed('bars')});
+  background: var(--widget-bars, var(--_bars));
   transform: scaleY(var(--lo, 0.3));
   transform-origin: bottom;
   ${(props) => props.$playing && swaying}
@@ -104,101 +104,74 @@ const MeterBar = styled.span<{ $playing?: boolean }>`
 
 export const pillRadius = (explicit: boolean, radius: number): number => (explicit ? radius : 999);
 
-export const buildPill = (host: HTMLElement, props: Props): Node => {
-  const common = createCommon(host, props, {
-    radius: (explicit, radius) => (explicit ? radius : 999),
-  });
-  const { options, theme } = common;
-  const playback = createNowPlaying(props, options, common.ready);
-  const idle = computed(() => playback.state.value === 'idle');
-  const hidden = (part: 'cover' | 'title' | 'artist' | 'equalizer' | 'logo') =>
-    computed(() => options.value.hide.includes(part));
-  const href = computed(() => (options.value.link ? (playback.track.value?.url ?? '') : ''));
-  const playing = computed(() => playback.state.value === 'playing');
-  const meter: HTMLElement[] = [];
+export const buildPill: Builder = (host, attrs) => {
+  const common = createCommon(host, attrs, { radius: pillRadius });
+  const { options, palette, ready, theme } = common;
+  const { state, track } = createNowPlaying(attrs, options, ready);
+  followCoverAccent(common.accent, options, track);
 
-  const capsule = Capsule({
-    'data-part': 'card',
-    'data-state': playback.state,
-    $linked: computed(() => href.value !== ''),
-    href,
-    target: '_blank',
-    rel: 'noopener noreferrer',
-    onclick: (event) => {
-      if (!href.peek()) {
-        event.preventDefault();
-      }
-    },
-    mounted: () => {
-      const stopPolling = playback.start();
-      const stopHost = common.watchHost();
-      const stopTimings = effect(() => {
-        const timings = barTimings(playback.track.value?.id ?? '', meterBars);
-        meter.forEach((bar, index) => {
-          const timing = timings.at(index);
-          if (timing) {
-            bar.style.setProperty('--d', `${timing.duration}s`);
-            bar.style.setProperty('--delay', `${timing.delay}s`);
-            bar.style.setProperty('--lo', String(timing.low));
-            bar.style.setProperty('--hi', String(timing.high));
-          }
-        });
-      });
-      const stopCover = followCoverAccent(
-        common.accent,
-        options,
-        computed(() => playback.track.value?.coverUrl),
-      );
-      return () => {
-        stopPolling();
-        stopHost();
-        stopTimings();
-        stopCover();
-      };
-    },
-    children: [
-      Disc({
-        'data-part': 'cover',
-        $hidden: computed(() => idle.value || options.value.hide.includes('cover')),
-        children: [
-          DiscImage({ alt: '', src: computed(() => playback.track.value?.coverUrl ?? '') }),
-        ],
-      }),
-      Words({
-        children: [
-          Line({
-            'data-part': 'title',
-            $size: 14,
-            $strong: true,
-            $hidden: hidden('title'),
-            content: computed(() =>
-              idle.value ? texts[options.value.lang].idle : (playback.track.value?.title ?? ''),
-            ),
-          }),
-          Line({
-            'data-part': 'artist',
-            $size: 12,
-            $tone: 'muted',
-            $hidden: computed(() => idle.value || options.value.hide.includes('artist')),
-            content: computed(() => playback.track.value?.artists.join(', ') ?? ''),
-          }),
-        ],
-      }),
-      Meter({
-        'data-part': 'equalizer',
-        $hidden: computed(() => idle.value || options.value.hide.includes('equalizer')),
-        children: Array.from({ length: meterBars }, () =>
-          MeterBar({
-            $playing: playing,
-            ref: (element) => {
-              meter.push(element);
-            },
-          }),
-        ),
-      }),
-      Logo({ 'data-part': 'logo', $hidden: hidden('logo'), html: logoMarkup }),
-    ],
-  });
+  // computed, read by `$` props (a styled element takes a value or a signal, not a function) or
+  // by more than one place. Where only one child or attribute reads a value, it is a function in
+  // the markup (M05, section 7.5).
+  const idle = computed(() => state.value === 'idle');
+  const playing = computed(() => state.value === 'playing');
+  const href = computed(() => (options.value.link ? (track.value?.url ?? '') : ''), Object.is);
+  const linked = computed(() => href.value !== '', Object.is);
+  // Object.is: `track` is a new object on every poll; an equal address must not reset `src`
+  const coverUrl = computed(() => track.value?.coverUrl ?? '', Object.is);
+  const trackId = computed(() => track.value?.id ?? null, Object.is);
+  const title = computed(
+    () => (idle.value ? texts[options.value.lang].idle : (track.value?.title ?? '')),
+    Object.is,
+  );
+  const artist = computed(() => track.value?.artists.join(', ') ?? '', Object.is);
+  const timings = computed(() => barTimings(trackId.value ?? '', meterBars));
 
-  return ThemeProvider({ theme, children: [capsule] });
+  const capsule = Capsule(
+    {
+      'data-part': 'card',
+      'data-state': state,
+      $linked: linked,
+      href,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      // the colors that follow the cover are custom properties: a style text per color would add
+      // a rule to the shadow root for every track (D10, P02)
+      style: () => ({ '--_accent': palette.value.accent, '--_bars': palette.value.bars }),
+      onclick: (event) => {
+        if (!href.peek()) {
+          event.preventDefault();
+        }
+      },
+    },
+    Disc(
+      { 'data-part': 'cover', $hidden: hiddenWhenIdle(idle, options, 'cover') },
+      DiscImage({ alt: '', src: coverUrl }),
+    ),
+    Words(
+      Line(
+        { 'data-part': 'title', $size: 14, $strong: true, $hidden: hides(options, 'title') },
+        title,
+      ),
+      Line(
+        {
+          'data-part': 'artist',
+          $size: 12,
+          $tone: 'muted',
+          $hidden: hiddenWhenIdle(idle, options, 'artist'),
+        },
+        artist,
+      ),
+    ),
+    Meter(
+      { 'data-part': 'equalizer', $hidden: hiddenWhenIdle(idle, options, 'equalizer') },
+      // the bars never change in number, so they stay a plain array (section 7.5)
+      Array.from({ length: meterBars }, (_, index) =>
+        MeterBar({ $playing: playing, style: () => timingStyle(timings.value.at(index)) }),
+      ),
+    ),
+    Logo({ 'data-part': 'logo', $hidden: hides(options, 'logo'), html: logoMarkup }),
+  );
+
+  return ThemeProvider({ theme }, capsule);
 };

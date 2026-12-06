@@ -2,7 +2,7 @@
 
 Spotify widgets that can be embedded on any site, built on [ECMact](https://github.com/eternalvision/ecmact), a small library of native Web Components with signals, styled components and a built-in HTTP client. A Cloudflare Worker reads your account through the Spotify Web API and serves the widgets.
 
-Every widget can be embedded with a script and a custom element (Shadow DOM, themed through attributes and CSS variables) or with an `<iframe>` pointing at `/embed`. Every widget also has a server-rendered image, `/card.svg?widget=<name>`, that works in a README. The three variants look and move the same way and take the same options.
+Every widget can be embedded with a script and a custom element (one Shadow DOM per widget, themed through attributes and CSS variables) or with an `<iframe>` pointing at `/embed`. Every widget also has a server-rendered image, `/card.svg?widget=<name>`, that works in a README. The three variants look and move the same way and take the same options.
 
 A live instance runs at https://spotify-widget.eternalvision.cc (the root page is the configurator).
 
@@ -12,18 +12,17 @@ The root page of the deployed Worker is a configurator: pick a widget, tune it, 
 
 The whole front end is ECMact and nothing else: there is no other UI library, no CSS framework and no build-time templating.
 
-| ECMact feature                 | Where it is used                                                              |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `defineWidget`                 | Every widget is a custom element registered once, with attributes as signals. |
-| `tags`, `mount`                | All markup, including the configurator page and its controls.                 |
-| `styled`, `keyframes`, `css`   | All styles: cards, rows, the spinning record, the equalizer, every control.   |
-| `ThemeProvider`                | The resolved palette, radius, spacing and font reach every styled part.       |
-| `signal`, `computed`, `effect` | Options, playback state, the progress, the dashboard state.                   |
-| `createStore`                  | The now playing state (`select` gives signals for the card).                  |
-| `createHttp`                   | Polling the Worker, with a timeout, a retry and cancellation.                 |
-| `configure`                    | One shared stylesheet that makes the ECMact hosts layout-neutral.             |
+| ECMact feature                 | Where it is used                                                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineWidget`                 | Every widget is a custom element registered once, with one shadow root; its attributes are plain values that the widget reads from the element. |
+| `tags`, `each`, `mount`        | All markup, including the configurator page and its controls; list rows are kept by `each`.                                                     |
+| `styled`, `keyframes`, `css`   | All styles: cards, rows, the spinning record, the equalizer, every control.                                                                     |
+| `ThemeProvider`                | The resolved palette, radius, spacing and font reach every styled part.                                                                         |
+| `signal`, `computed`, `effect` | Options, playback state, the progress, the dashboard state.                                                                                     |
+| `createStore`                  | The now playing state; the card reads its value and runs its actions from the store itself.                                                     |
+| `createHttp`                   | Polling the Worker, with a timeout, a retry and cancellation.                                                                                   |
 
-The Worker serves the bundled `widget.js` (ECMact included, about 19 KB gzipped for all widgets) and the shared packages are plain TypeScript.
+The Worker serves the bundled `widget.js` (ECMact included, about 23.5 KB gzipped for all widgets, `gzip -9`: 23,544 bytes) and the shared packages are plain TypeScript.
 
 ## Widgets
 
@@ -159,9 +158,9 @@ The same names work as attributes of the elements and as query parameters of `/e
 
 Parts for `hide`: card `cover`, `title`, `artist`, `album`, `progress` (the listening bar and the times), `wave-progress` (the lit part of the waveform), `equalizer`, `logo`, `label`; vinyl `cover`, `title`, `artist`, `logo`, `label`; pill `cover`, `title`, `artist`, `equalizer`, `logo`; lists `heading`, `cover`, `artist`, `meta`, `logo`; profile `cover`, `artist`, `logo`.
 
-Explicit colors win over the cover colors, which win over the theme. On the elements the page can also override the look with CSS custom properties: `--widget-bg`, `--widget-text`, `--widget-accent`, `--widget-bars`, `--widget-progress`, `--widget-radius`, `--widget-font`.
+Explicit colors win over the cover colors, which win over the theme. `cover-colors` reads the colors from the small cover image of the track (the larger cover only when there is no small one); when the browser cannot read that image, the theme colors stay. On the elements the page can also override the look with CSS custom properties: `--widget-bg`, `--widget-text`, `--widget-accent`, `--widget-bars`, `--widget-progress`, `--widget-radius`, `--widget-font`.
 
-Parts carry a `data-part` attribute (`card`, `cover`, `title`, `artist`, `album`, `equalizer`, `progress`, `elapsed`, `total`, `row`, `heading`, ...), and the card carries `data-state` (`playing`, `paused`, `idle`), `data-layout`, `data-blur` and `data-bleed`.
+Parts carry a `data-part` attribute (`card`, `cover`, `title`, `artist`, `album`, `equalizer`, `progress`, `elapsed`, `total`, `row`, `heading`, ...). Each widget has one open shadow root, so a part is reached with `host.shadowRoot.querySelector('[data-part="title"]')`; selectors of the page do not reach inside it. The card carries `data-state` (`playing`, `paused`, `idle`), `data-layout`, `data-blur` and `data-bleed`.
 
 ## Notes
 

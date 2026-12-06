@@ -495,7 +495,7 @@ Sizes after the fixes (`gzip -9`): `widget.js` 23,544 bytes (23,535 in report se
 
 **Deviation recorded (D25).** D18 named `link` as a signal inside a row; the code uses one `linked` signal shared by the rows of a widget. Same behaviour (US2.5 AC-08).
 
-**Not verified (open).** B05 `takenName` path with a real second load; Safari and Firefox; the CORS header of `i.scdn.co` for `cover-colors`.
+**Verified after the merge request (2026-12-06, main session).** B05 `takenName` path: a page loading the built `widget.js` twice throws "ecmact: the element name \"spotify-widget\" is already defined by another copy of ecmact or by other code on this page" and the first copy renders `<spotify-recent>` (Shuriken pane). Safari and Firefox (macOS, current versions): the scenarios N1-N5, N8, V1, V2, P1, P2, L1, L3, L5, F1 and N1/L1 with H1+H2+H3 render the same as in the Chromium pane, inherited styles of H3 pass as in 2.x (D3). CORS: `i.scdn.co` answers `access-control-allow-origin: *` for the thumb and the large cover.
 
 ## 11. Appendix: the 48 old cases and the remaining `computed(`
 

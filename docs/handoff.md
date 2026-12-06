@@ -8,11 +8,11 @@ F5 fixes: equal poll writes only the progress (tests in `widget.test.ts`, `pill-
 
 Open questions: none.
 
-Owner steps: review and squash merge the PR (PR title only, squash, D5); check Safari by hand; check the CORS header of `i.scdn.co` for `cover-colors`; deploy is manual (`docs/deployment.md`).
+Verified after the PR: Safari, Firefox, CORS of `i.scdn.co`, a real second load of `widget.js` (plan section 10). Owner steps: review and squash merge the PR (PR title only, squash, D5); deploy is manual (`docs/deployment.md`).
 
 F0 done on 2026-12-06: `AGENTS.md` (with `CLAUDE.md` pointing to it) and the Obsidian page `em-spotify-widget`. Known limitation: ecmact#121. `.baseline.local/` (2.x build and captures) and `.compare.local/` are git-ignored; keep `.baseline.local/` until the review is done.
 
-Risks: Safari and Firefox not checked; the `takenName` path of a real second load of `widget.js` is not verified; per-row `computed`s of lists stay subscribed until the widget leaves (limit of ecmact 3.1.1, D25; an issue in `ecmact` is the owner's choice); `cover-colors` depends on the CORS of `i.scdn.co`; the configurator page is exposed to page CSS (intended difference 7).
+Risks: per-row `computed`s of lists stay subscribed until the widget leaves (limit of ecmact 3.1.1, D25; an issue in `ecmact` is the owner's choice); `cover-colors` depends on the CORS of `i.scdn.co`; the configurator page is exposed to page CSS (intended difference 7).
 
 Decisions (do not reopen; full text in `docs/decisions.md`): D1-D25. D2/D3 one shadow root per widget; D4 raw attributes; D5 one branch, squash; D7 no size limit; D8/D14 `cover-colors` works, reads `thumbUrl`; D10/D19 values that change as custom properties; D18 rows keyed by `url#n`; D20 implementation uncommitted in the planning session; D24 intended differences 7 (configurator not held to S02/S05) and 8 (no ghost cover for an unchanged address).
 

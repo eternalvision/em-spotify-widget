@@ -1,6 +1,6 @@
 # Handoff: migration to ecmact 3.1.1 (2026-12-06)
 
-State: F4 done and the accepted F5 findings fixed (D25), branch `feature/1-ecmact-3-migration`, issue #1, PR open. `CI=true npm run check` green (267 tests), `npm run build` green. Plan is 1.2 with every AC ticked and its evidence. Next: the owner steps below.
+State: done. PR #2 squash-merged into `main` (4ae755f), issue #1 closed, deployed on 2026-12-06 (Worker version d16ce642), production checked: `/api/*` 200, `widget.js` equals the build, `/embed?widget=recent` renders real data without console errors.
 
 Done: ecmact 2.6.1 to 3.1.1 in `packages/widget`; fixtures and comparison tools in `packages/widget/fixtures` (`npm run fixtures | capture | compare`); contract test and snapshot; browser comparison with `docs/sessions/06122026-Ecmact3Migration/comparison-report.html` (widgets: 0 differences in parity, isolation, S05, S06); README and `docs/architecture.md` describe the 3.x structure. Sizes (`gzip -9`): `widget.js` 19,833 to 23,544, configurator chunk 25,635 to 29,294.
 
@@ -8,7 +8,7 @@ F5 fixes: equal poll writes only the progress (tests in `widget.test.ts`, `pill-
 
 Open questions: none.
 
-Verified after the PR: Safari, Firefox, CORS of `i.scdn.co`, a real second load of `widget.js` (plan section 10). Owner steps: review and squash merge the PR (PR title only, squash, D5); deploy is manual (`docs/deployment.md`).
+Verified after the PR: Safari, Firefox, CORS of `i.scdn.co`, a real second load of `widget.js` (plan section 10). Owner steps: none left for this migration.
 
 F0 done on 2026-12-06: `AGENTS.md` (with `CLAUDE.md` pointing to it) and the Obsidian page `em-spotify-widget`. Known limitation: ecmact#121. `.baseline.local/` (2.x build and captures) and `.compare.local/` are git-ignored; keep `.baseline.local/` until the review is done.
 

@@ -1,5 +1,5 @@
-import { effect, styled } from 'ecmact';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { effect, styled } from "ecmact";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 export const Editable = styled.div`
   box-sizing: border-box;
@@ -38,11 +38,11 @@ interface TextBoxConfig {
 export const TextBox = ({ label, placeholder, value, onChange }: TextBoxConfig) => {
   let editor: HTMLElement | undefined;
   return Editable({
-    role: 'textbox',
-    'aria-label': label,
-    'data-placeholder': placeholder,
-    contenteditable: 'plaintext-only',
-    spellcheck: 'false',
+    role: "textbox",
+    "aria-label": label,
+    "data-placeholder": placeholder,
+    contenteditable: "plaintext-only",
+    spellcheck: "false",
     ref: (element) => {
       editor = element;
       // a text that is already what the value says is left alone, so the caret stays while typing
@@ -54,10 +54,10 @@ export const TextBox = ({ label, placeholder, value, onChange }: TextBoxConfig) 
       });
     },
     oninput: () => {
-      onChange(editor?.textContent ?? '');
+      onChange(editor?.textContent ?? "");
     },
     onkeydown: (event) => {
-      if (event.key === 'Enter') {
+      if (event.key === "Enter") {
         event.preventDefault();
       }
     },

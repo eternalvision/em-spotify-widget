@@ -1,9 +1,9 @@
 const entities: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
 };
 
 export const escapeXml = (value: string): string =>
@@ -48,7 +48,7 @@ export const fitText = (
   if (total <= maxWidth) {
     return value;
   }
-  const room = maxWidth - widthOfChar('…') * scale;
+  const room = maxWidth - widthOfChar("…") * scale;
   let used = 0;
   let count = 0;
   for (const char of chars) {
@@ -58,5 +58,5 @@ export const fitText = (
     }
     count += 1;
   }
-  return `${chars.slice(0, Math.max(1, count)).join('').trimEnd()}…`;
+  return `${chars.slice(0, Math.max(1, count)).join("").trimEnd()}…`;
 };

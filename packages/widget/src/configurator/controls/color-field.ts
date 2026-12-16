@@ -1,23 +1,23 @@
-import { computed, signal, styled } from 'ecmact';
-import { closeOnOutside, flagText, pressable } from '#widget/configurator/controls/press.ts';
-import { TextBox } from '#widget/configurator/controls/text-box.ts';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { computed, signal, styled } from "ecmact";
+import { closeOnOutside, flagText, pressable } from "#widget/configurator/controls/press.ts";
+import { TextBox } from "#widget/configurator/controls/text-box.ts";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 const presets = [
-  '1db954',
-  '1ed760',
-  'ffffff',
-  'b3b3b3',
-  '535353',
-  '121212',
-  '000000',
-  'ff5c5c',
-  'ff9f1c',
-  'ffd60a',
-  '4cc9f0',
-  '5b7cfa',
-  'b86bff',
-  'ff6bd6',
+  "1db954",
+  "1ed760",
+  "ffffff",
+  "b3b3b3",
+  "535353",
+  "121212",
+  "000000",
+  "ff5c5c",
+  "ff9f1c",
+  "ffd60a",
+  "4cc9f0",
+  "5b7cfa",
+  "b86bff",
+  "ff6bd6",
 ];
 
 const Root = styled.div`
@@ -49,7 +49,7 @@ const Palette = styled.div<{ $open?: boolean }>`
   top: calc(100% + 6px);
   left: 0;
   z-index: 10;
-  display: ${(props) => (props.$open ? 'grid' : 'none')};
+  display: ${(props) => (props.$open ? "grid" : "none")};
   grid-template-columns: repeat(7, 24px);
   gap: 8px;
   padding: 12px;
@@ -85,7 +85,7 @@ interface ColorFieldConfig {
 }
 
 const hexOf = (value: string): string | null => {
-  const clean = value.trim().replace('#', '');
+  const clean = value.trim().replace("#", "");
   return /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(clean) ? clean.toLowerCase() : null;
 };
 
@@ -104,17 +104,17 @@ export const ColorField = ({ label, fallback, value, onChange }: ColorFieldConfi
         root = element;
       },
       onkeydown: (event) => {
-        if (event.key === 'Escape') {
+        if (event.key === "Escape") {
           close();
         }
       },
     },
     Swatch({
-      role: 'button',
-      'aria-label': `${label} palette`,
-      'aria-haspopup': 'true',
-      'aria-expanded': flagText(open),
-      style: () => ({ '--_color': `#${current()}` }),
+      role: "button",
+      "aria-label": `${label} palette`,
+      "aria-haspopup": "true",
+      "aria-expanded": flagText(open),
+      style: () => ({ "--_color": `#${current()}` }),
       ...pressable(() => {
         open.value = !open.peek();
       }),
@@ -124,16 +124,16 @@ export const ColorField = ({ label, fallback, value, onChange }: ColorFieldConfi
       placeholder: fallback,
       value,
       onChange: (next) => {
-        onChange(next.replace('#', ''));
+        onChange(next.replace("#", ""));
       },
     }),
     Palette(
-      { role: 'group', 'aria-label': `${label} presets`, $open: open },
+      { role: "group", "aria-label": `${label} presets`, $open: open },
       presets.map((preset) =>
         Preset({
-          role: 'button',
-          'aria-label': `#${preset}`,
-          style: { '--_color': `#${preset}` },
+          role: "button",
+          "aria-label": `#${preset}`,
+          style: { "--_color": `#${preset}` },
           // computed: a `$` prop of a styled element takes a value or a signal, not a function
           $on: computed(() => current() === preset, Object.is),
           ...pressable(() => {

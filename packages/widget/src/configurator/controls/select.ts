@@ -1,6 +1,6 @@
-import { computed, signal, styled } from 'ecmact';
-import { closeOnOutside, flagText, pressable } from '#widget/configurator/controls/press.ts';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { computed, signal, styled } from "ecmact";
+import { closeOnOutside, flagText, pressable } from "#widget/configurator/controls/press.ts";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 const Root = styled.div`
   position: relative;
@@ -33,10 +33,10 @@ const Chevron = styled.span<{ $open?: boolean }>`
   flex: none;
   width: 8px;
   height: 8px;
-  margin-top: ${(props) => (props.$open ? '3px' : '-3px')};
+  margin-top: ${(props) => (props.$open ? "3px" : "-3px")};
   border-right: 1.5px solid ${tokens.muted};
   border-bottom: 1.5px solid ${tokens.muted};
-  transform: rotate(${(props) => (props.$open ? '-135deg' : '45deg')});
+  transform: rotate(${(props) => (props.$open ? "-135deg" : "45deg")});
   transition: transform 140ms;
 `;
 
@@ -46,7 +46,7 @@ const Popup = styled.div<{ $open?: boolean }>`
   right: 0;
   left: 0;
   z-index: 10;
-  display: ${(props) => (props.$open ? 'grid' : 'none')};
+  display: ${(props) => (props.$open ? "grid" : "none")};
   gap: 2px;
   padding: 4px;
   border-radius: 12px;
@@ -62,7 +62,7 @@ const Option = styled.div<{ $active?: boolean; $selected?: boolean }>`
   justify-content: space-between;
   padding: 8px 10px;
   border-radius: 8px;
-  background: ${(props) => (props.$active ? tokens.lineStrong : 'transparent')};
+  background: ${(props) => (props.$active ? tokens.lineStrong : "transparent")};
   color: ${(props) => (props.$selected ? tokens.green : tokens.text)};
   font-size: 14px;
   cursor: pointer;
@@ -118,23 +118,23 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
   };
   const keydown = (event: KeyboardEvent): void => {
     switch (event.key) {
-      case 'ArrowDown':
+      case "ArrowDown":
         step(1);
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         step(-1);
         break;
-      case 'Home':
+      case "Home":
         active.value = 0;
         break;
-      case 'End':
+      case "End":
         active.value = items.length - 1;
         break;
-      case 'Escape':
+      case "Escape":
         open.value = false;
         break;
-      case 'Enter':
-      case ' ':
+      case "Enter":
+      case " ":
         confirm();
         break;
       default:
@@ -151,10 +151,10 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
     },
     Trigger(
       {
-        role: 'combobox',
-        'aria-label': label,
-        'aria-haspopup': 'listbox',
-        'aria-expanded': flagText(open),
+        role: "combobox",
+        "aria-label": label,
+        "aria-haspopup": "listbox",
+        "aria-expanded": flagText(open),
         $open: open,
         tabindex: 0,
         onclick: () => {
@@ -170,14 +170,14 @@ export const Select = ({ label, items, value, onChange }: SelectConfig) => {
       Chevron({ $open: open }),
     ),
     Popup(
-      { role: 'listbox', $open: open },
+      { role: "listbox", $open: open },
       items.map((item) => {
         // computed: a `$` prop of a styled element takes a value or a signal, not a function
         const selected = computed(() => value() === item, Object.is);
         return Option(
           {
-            role: 'option',
-            'aria-selected': flagText(selected),
+            role: "option",
+            "aria-selected": flagText(selected),
             $selected: selected,
             $active: computed(() => open.value && items[active.value] === item, Object.is),
             ...pressable(() => {

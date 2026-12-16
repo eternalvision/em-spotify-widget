@@ -1,4 +1,4 @@
-import type { Box, Capture, FirstPaint, PartRecord } from './types.ts';
+import type { Box, Capture, FirstPaint, PartRecord } from "./types.ts";
 
 /**
  * Reads, for the host and for every part, the box and the computed properties that the
@@ -7,38 +7,38 @@ import type { Box, Capture, FirstPaint, PartRecord } from './types.ts';
  */
 
 export const computedProperties = [
-  'display',
-  'position',
-  'width',
-  'height',
-  'padding',
-  'margin',
-  'gap',
-  'border-radius',
-  'background-color',
-  'background-image',
-  'color',
-  'font-family',
-  'font-size',
-  'font-weight',
-  'line-height',
-  'letter-spacing',
-  'opacity',
-  'box-shadow',
-  'animation-name',
-  'animation-duration',
-  'font-style',
-  'text-transform',
-  'text-align',
+  "display",
+  "position",
+  "width",
+  "height",
+  "padding",
+  "margin",
+  "gap",
+  "border-radius",
+  "background-color",
+  "background-image",
+  "color",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "line-height",
+  "letter-spacing",
+  "opacity",
+  "box-shadow",
+  "animation-name",
+  "animation-duration",
+  "font-style",
+  "text-transform",
+  "text-align",
 ] as const;
 
-export const widgetSelector = '[data-part]';
+export const widgetSelector = "[data-part]";
 export const configuratorSelector =
-  '[data-part], [role], iframe, img, h1, p, button, input, textarea';
+  "[data-part], [role], iframe, img, h1, p, button, input, textarea";
 
 export const deepAll = (root: ParentNode, selector: string): HTMLElement[] => {
   const found = [...root.querySelectorAll<HTMLElement>(selector)];
-  root.querySelectorAll('*').forEach((element) => {
+  root.querySelectorAll("*").forEach((element) => {
     if (element.shadowRoot) {
       found.push(...deepAll(element.shadowRoot, selector));
     }
@@ -47,7 +47,7 @@ export const deepAll = (root: ParentNode, selector: string): HTMLElement[] => {
 };
 
 const deepElements = (root: ParentNode): Element[] => {
-  const found = [...root.querySelectorAll('*')];
+  const found = [...root.querySelectorAll("*")];
   [...found].forEach((element) => {
     if (element.shadowRoot) {
       found.push(...deepElements(element.shadowRoot));
@@ -61,14 +61,14 @@ const deepText = (node: Node): string => {
   if (node instanceof Text) {
     return node.data;
   }
-  if (!(node instanceof Element) || node.localName === 'style' || node.localName === 'script') {
-    return '';
+  if (!(node instanceof Element) || node.localName === "style" || node.localName === "script") {
+    return "";
   }
   const children = node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes;
-  return [...children].map(deepText).join('');
+  return [...children].map(deepText).join("");
 };
 
-export const textOf = (element: Element): string => deepText(element).replace(/\s+/g, ' ').trim();
+export const textOf = (element: Element): string => deepText(element).replace(/\s+/g, " ").trim();
 
 const pixels = (value: string): number => Number.parseFloat(value) || 0;
 
@@ -121,8 +121,8 @@ const nameOf = (element: HTMLElement): string => {
   if (part) {
     return part;
   }
-  const label = element.getAttribute('aria-label') ?? textOf(element).slice(0, 24);
-  const role = element.getAttribute('role') ?? element.localName;
+  const label = element.getAttribute("aria-label") ?? textOf(element).slice(0, 24);
+  const role = element.getAttribute("role") ?? element.localName;
   return `${role}:${label}`;
 };
 
@@ -164,7 +164,7 @@ export const settleAnimations = (): void => {
 };
 
 export const imagesLoaded = (root: ParentNode): boolean =>
-  deepAll(root, 'img').every((image) => (image as HTMLImageElement).complete);
+  deepAll(root, "img").every((image) => (image as HTMLImageElement).complete);
 
 export const nextFrame = (): Promise<void> =>
   new Promise((resolve) => {
@@ -184,7 +184,7 @@ export const firstPaintOf = (host: Element): FirstPaint => {
     [...root.styleSheets].forEach(read);
   }
   const styled = root
-    ? deepAll(root, '[class]').filter((el) => /(^|\s)em-/.test(el.className))
+    ? deepAll(root, "[class]").filter((el) => /(^|\s)em-/.test(el.className))
     : [];
   const classOf = (element: Element): string[] => element.className.split(/\s+/).filter(Boolean);
   return {
@@ -193,10 +193,10 @@ export const firstPaintOf = (host: Element): FirstPaint => {
     withoutRule: styled.filter(
       (element) =>
         !classOf(element).some(
-          (name) => name.startsWith('em-') && rules.some((rule) => rule.includes(`.${name}`)),
+          (name) => name.startsWith("em-") && rules.some((rule) => rule.includes(`.${name}`)),
         ),
     ).length,
-    rulesWithUndefined: rules.filter((rule) => rule.includes('undefined')).length,
+    rulesWithUndefined: rules.filter((rule) => rule.includes("undefined")).length,
   };
 };
 

@@ -1,5 +1,5 @@
-import { nextFrame } from './collector.ts';
-import { hostileSheets } from './scenarios.ts';
+import { nextFrame } from "./collector.ts";
+import { hostileSheets } from "./scenarios.ts";
 
 export interface PageParams {
   build: string;
@@ -22,18 +22,18 @@ declare global {
   }
 }
 
-console.warn('fixture-start', location.search);
+console.warn("fixture-start", location.search);
 
 export const paramsOf = (): PageParams => {
   const query = new URLSearchParams(location.search);
   return {
-    build: query.get('build') ?? '3x',
-    scenario: query.get('scenario') ?? 'N1',
-    sheets: (query.get('sheets') ?? '').split(',').filter(Boolean),
-    order: query.get('order') ?? 'before',
-    motion: query.get('motion') ?? 'none',
-    mode: query.get('mode') ?? 'capture',
-    hash: query.get('hash') ?? '',
+    build: query.get("build") ?? "3x",
+    scenario: query.get("scenario") ?? "N1",
+    sheets: (query.get("sheets") ?? "").split(",").filter(Boolean),
+    order: query.get("order") ?? "before",
+    motion: query.get("motion") ?? "none",
+    mode: query.get("mode") ?? "capture",
+    hash: query.get("hash") ?? "",
   };
 };
 
@@ -42,7 +42,7 @@ export const applySheets = async (names: string[]): Promise<void> => {
     if (!hostileSheets.some((sheet) => sheet === name)) {
       throw new Error(`unknown stylesheet ${name}`);
     }
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = await (await fetch(`/hostile/${name}.css?direct`)).text();
     style.dataset.sheet = name;
     document.head.append(style);
@@ -51,7 +51,7 @@ export const applySheets = async (names: string[]): Promise<void> => {
 
 export const loadScript = (src: string): Promise<void> =>
   new Promise((resolve, reject) => {
-    const script = document.createElement('script');
+    const script = document.createElement("script");
     script.src = src;
     script.onload = () => {
       resolve();

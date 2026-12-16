@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import type { Box, Capture, PartRecord } from './types.ts';
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import type { Box, Capture, PartRecord } from "./types.ts";
 
 export interface Difference {
   scenario: string;
@@ -24,7 +24,7 @@ export interface CompareOptions {
   sortUnnamed?: boolean;
 }
 
-const boxKeys = ['x', 'y', 'width', 'height'] as const;
+const boxKeys = ["x", "y", "width", "height"] as const;
 
 const compareBox = (
   scenario: string,
@@ -62,8 +62,8 @@ const compareStyle = (
             scenario,
             part,
             property,
-            left: left[property] ?? '(missing)',
-            right: right[property] ?? '(missing)',
+            left: left[property] ?? "(missing)",
+            right: right[property] ?? "(missing)",
           },
         ],
   );
@@ -77,12 +77,12 @@ const byPosition = (a: PartRecord, b: PartRecord): number =>
   JSON.stringify(a.style).localeCompare(JSON.stringify(b.style));
 
 /** Renumbers the parts without `data-part` by position (see `CompareOptions.sortUnnamed`). */
-const renumberUnnamed = (parts: Capture['parts']): Capture['parts'] => {
+const renumberUnnamed = (parts: Capture["parts"]): Capture["parts"] => {
   const groups = new Map<string, PartRecord[]>();
-  const named: Capture['parts'] = {};
+  const named: Capture["parts"] = {};
   Object.entries(parts).forEach(([key, part]) => {
-    const name = key.slice(0, key.lastIndexOf('#'));
-    if (!part || !name.includes(':')) {
+    const name = key.slice(0, key.lastIndexOf("#"));
+    if (!part || !name.includes(":")) {
       named[key] = part;
       return;
     }
@@ -107,8 +107,8 @@ export const compareCaptures = (
   if (left.collectorHash !== right.collectorHash) {
     found.push({
       scenario,
-      part: '(capture)',
-      property: 'collectorHash',
+      part: "(capture)",
+      property: "collectorHash",
       left: left.collectorHash,
       right: right.collectorHash,
     });
@@ -117,14 +117,14 @@ export const compareCaptures = (
   if (!options.skipHost) {
     if (left.host && right.host) {
       found.push(
-        ...compareBox(scenario, '(host)', 'box', left.host.box, right.host.box, tolerance),
-        ...compareStyle(scenario, '(host)', left.host.style, right.host.style),
+        ...compareBox(scenario, "(host)", "box", left.host.box, right.host.box, tolerance),
+        ...compareStyle(scenario, "(host)", left.host.style, right.host.style),
       );
     } else if ((left.host === null) !== (right.host === null)) {
       found.push({
         scenario,
-        part: '(host)',
-        property: 'present',
+        part: "(host)",
+        property: "present",
         left: String(left.host !== null),
         right: String(right.host !== null),
       });
@@ -140,15 +140,15 @@ export const compareCaptures = (
       found.push({
         scenario,
         part: name,
-        property: 'present',
+        property: "present",
         left: String(a !== undefined),
         right: String(b !== undefined),
       });
       return;
     }
-    found.push(...compareBox(scenario, name, 'box', a.box, b.box, tolerance));
+    found.push(...compareBox(scenario, name, "box", a.box, b.box, tolerance));
     if (a.text !== b.text) {
-      found.push({ scenario, part: name, property: 'text', left: a.text, right: b.text });
+      found.push({ scenario, part: name, property: "text", left: a.text, right: b.text });
     }
     found.push(...compareStyle(scenario, name, a.style, b.style));
   });
@@ -156,10 +156,10 @@ export const compareCaptures = (
 };
 
 const scenarioFiles = (directory: string): string[] =>
-  existsSync(directory) ? readdirSync(directory).filter((file) => file.endsWith('.json')) : [];
+  existsSync(directory) ? readdirSync(directory).filter((file) => file.endsWith(".json")) : [];
 
 const read = (directory: string, file: string): Capture =>
-  JSON.parse(readFileSync(join(directory, file), 'utf8')) as Capture;
+  JSON.parse(readFileSync(join(directory, file), "utf8")) as Capture;
 
 /** Compares every `<scenario>.json` of two folders; a scenario missing on one side is a difference. */
 export const compareFolders = (
@@ -171,13 +171,13 @@ export const compareFolders = (
   const rightFiles = scenarioFiles(right);
   const files = [...new Set([...leftFiles, ...rightFiles])].sort();
   const differences = files.flatMap((file) => {
-    const scenario = file.replace(/\.json$/, '');
+    const scenario = file.replace(/\.json$/, "");
     if (!leftFiles.includes(file) || !rightFiles.includes(file)) {
       return [
         {
           scenario,
-          part: '(capture)',
-          property: 'present',
+          part: "(capture)",
+          property: "present",
           left: String(leftFiles.includes(file)),
           right: String(rightFiles.includes(file)),
         },
@@ -189,18 +189,18 @@ export const compareFolders = (
 };
 
 const main = (argv: string[]): number => {
-  const folders = argv.filter((argument) => !argument.startsWith('--'));
+  const folders = argv.filter((argument) => !argument.startsWith("--"));
   const [left, right] = folders;
   if (!left || !right) {
     console.error(
-      'usage: compare.ts <folder> <folder> [--skip-host] [--sort-unnamed] [--tolerance=<px>]',
+      "usage: compare.ts <folder> <folder> [--skip-host] [--sort-unnamed] [--tolerance=<px>]",
     );
     return 2;
   }
-  const tolerance = argv.find((argument) => argument.startsWith('--tolerance='))?.split('=')[1];
+  const tolerance = argv.find((argument) => argument.startsWith("--tolerance="))?.split("=")[1];
   const { scenarios, differences } = compareFolders(left, right, {
-    skipHost: argv.includes('--skip-host'),
-    sortUnnamed: argv.includes('--sort-unnamed'),
+    skipHost: argv.includes("--skip-host"),
+    sortUnnamed: argv.includes("--sort-unnamed"),
     ...(tolerance === undefined ? {} : { tolerance: Number(tolerance) }),
   });
   differences.forEach((difference) => {

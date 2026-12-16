@@ -1,5 +1,5 @@
-import { createStore } from 'ecmact';
-import type { NowPlaying } from '@em-spotify/shared/types';
+import { createStore } from "ecmact";
+import type { NowPlaying } from "@em-spotify/shared/types";
 
 export interface Snapshot {
   data: NowPlaying;

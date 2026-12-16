@@ -7,7 +7,7 @@ import type {
   TopArtists,
   TopTracks,
   TrackSummary,
-} from '@em-spotify/shared/types';
+} from "@em-spotify/shared/types";
 
 const hues = [18, 200, 280, 140, 340, 50, 220, 160];
 
@@ -19,14 +19,14 @@ export const coverFor = (index: number): string => {
 };
 
 const titles = [
-  ['Neon Skyline', 'The Demo Band', 'Local Sessions'],
-  ['Paper Moons', 'Lena Park', 'Quiet Hours'],
-  ['Static Bloom', 'Hollow Kites', 'Garden State'],
-  ['Night Courier', 'Mira Vale', 'After Rain'],
-  ['Slow Orbit', 'North Arcade', 'Signal Fire'],
-  ['Glass Harbor', 'Tom Ashby', 'Low Tide'],
-  ['Velvet Static', 'The Demo Band', 'Local Sessions'],
-  ['Open Roads', 'Lena Park', 'Quiet Hours'],
+  ["Neon Skyline", "The Demo Band", "Local Sessions"],
+  ["Paper Moons", "Lena Park", "Quiet Hours"],
+  ["Static Bloom", "Hollow Kites", "Garden State"],
+  ["Night Courier", "Mira Vale", "After Rain"],
+  ["Slow Orbit", "North Arcade", "Signal Fire"],
+  ["Glass Harbor", "Tom Ashby", "Low Tide"],
+  ["Velvet Static", "The Demo Band", "Local Sessions"],
+  ["Open Roads", "Lena Park", "Quiet Hours"],
 ] as const;
 
 export const mockTrack = (index: number): TrackSummary => {
@@ -55,10 +55,10 @@ export const mockTopTracks = (now: number): TopTracks => ({ fetchedAt: now, item
 
 const artists: ArtistSummary[] = titles.map(([, name], index) => ({
   id: `mock-artist-${index}`,
-  name: `${name}${index > 2 ? ` ${index}` : ''}`,
+  name: `${name}${index > 2 ? ` ${index}` : ""}`,
   imageUrl: coverFor(index + 3),
-  url: 'https://open.spotify.com',
-  genres: ['indie', 'electronic'].slice(0, 1 + (index % 2)),
+  url: "https://open.spotify.com",
+  genres: ["indie", "electronic"].slice(0, 1 + (index % 2)),
   followers: 12_000 + index * 8_300,
 }));
 
@@ -71,21 +71,21 @@ export const mockQueue = (now: number): Queue => ({
 });
 
 export const mockProfile = (now: number): Profile => ({
-  id: 'mock-user',
-  name: 'Demo Listener',
+  id: "mock-user",
+  name: "Demo Listener",
   imageUrl: coverFor(5),
-  url: 'https://open.spotify.com',
+  url: "https://open.spotify.com",
   followers: 128,
   fetchedAt: now,
 });
 
 const playlistNames = [
-  'Late night drive',
-  'Focus',
-  'Sunday morning',
-  'Gym',
-  'Rainy day',
-  'Road trip',
+  "Late night drive",
+  "Focus",
+  "Sunday morning",
+  "Gym",
+  "Rainy day",
+  "Road trip",
 ];
 
 export const mockPlaylists = (now: number): { items: PlaylistSummary[]; fetchedAt: number } => ({
@@ -94,7 +94,7 @@ export const mockPlaylists = (now: number): { items: PlaylistSummary[]; fetchedA
     id: `mock-playlist-${index}`,
     name,
     imageUrl: coverFor(index + 1),
-    url: 'https://open.spotify.com',
+    url: "https://open.spotify.com",
     tracks: 18 + index * 9,
   })),
 });

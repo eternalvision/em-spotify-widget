@@ -1,6 +1,6 @@
-const origin = 'https://cache.internal/';
+const origin = "https://cache.internal/";
 
-const cacheOf = (): Cache | null => (typeof caches === 'undefined' ? null : caches.default);
+const cacheOf = (): Cache | null => (typeof caches === "undefined" ? null : caches.default);
 
 export interface Cached<T> {
   value: T;
@@ -25,7 +25,7 @@ export const cachedJson = async <T>(
   const write = cache?.put(
     request,
     new Response(JSON.stringify(value), {
-      headers: { 'cache-control': `max-age=${seconds}`, 'content-type': 'application/json' },
+      headers: { "cache-control": `max-age=${seconds}`, "content-type": "application/json" },
     }),
   );
   if (write) {

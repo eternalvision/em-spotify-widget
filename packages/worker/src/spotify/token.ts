@@ -1,7 +1,7 @@
-import { isRecord, numberOf, textOf } from '@em-spotify/shared/guards';
+import { isRecord, numberOf, textOf } from "@em-spotify/shared/guards";
 
-const tokenUrl = 'https://accounts.spotify.com/api/token';
-const storageKey = 'token';
+const tokenUrl = "https://accounts.spotify.com/api/token";
+const storageKey = "token";
 const safetyMs = 60_000;
 
 interface StoredToken {
@@ -25,8 +25,8 @@ const storedOf = (value: unknown): StoredToken | null => {
 };
 
 const seedOf = async (secret: string): Promise<string> => {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 };
 
 const refresh = async (
@@ -36,10 +36,10 @@ const refresh = async (
   now: number,
 ): Promise<StoredToken> => {
   const response = await fetch(tokenUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      grant_type: 'refresh_token',
+      grant_type: "refresh_token",
       refresh_token: refreshToken,
       client_id: clientId,
     }),
@@ -51,7 +51,7 @@ const refresh = async (
   const accessToken = isRecord(body) ? textOf(body.access_token) : null;
   const lifetime = isRecord(body) ? numberOf(body.expires_in) : null;
   if (!accessToken || lifetime === null) {
-    throw new Error('spotify token refresh returned an unexpected body');
+    throw new Error("spotify token refresh returned an unexpected body");
   }
   return {
     accessToken,
@@ -63,10 +63,10 @@ const refresh = async (
 
 export const accessTokenOf = async (env: Env, now: number): Promise<string> => {
   if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_REFRESH_TOKEN) {
-    throw new Error('spotify credentials are not configured');
+    throw new Error("spotify credentials are not configured");
   }
   const seed = await seedOf(env.SPOTIFY_REFRESH_TOKEN);
-  const stored = storedOf(await env.TOKENS.get(storageKey, 'json'));
+  const stored = storedOf(await env.TOKENS.get(storageKey, "json"));
   const current = stored?.seed === seed ? stored : null;
   if (current && current.expiresAt - safetyMs > now) {
     return current.accessToken;

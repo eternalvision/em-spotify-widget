@@ -9,17 +9,17 @@ import {
   parseOptions,
   rangeNames,
   themeNames,
-} from '@em-spotify/shared/options';
-import { resolvePalette } from '@em-spotify/shared/palette';
-import { type WidgetName, widgetNames, widgetTags, widgetTitles } from '@em-spotify/shared/widgets';
-import { computed, mount, signal, tags } from 'ecmact';
-import { Button } from '#widget/configurator/controls/button.ts';
-import { ColorField } from '#widget/configurator/controls/color-field.ts';
-import { Select } from '#widget/configurator/controls/select.ts';
-import { Slider } from '#widget/configurator/controls/slider.ts';
-import { Tabs } from '#widget/configurator/controls/tabs.ts';
-import { TextBox } from '#widget/configurator/controls/text-box.ts';
-import { Chip, Switch } from '#widget/configurator/controls/toggle.ts';
+} from "@em-spotify/shared/options";
+import { resolvePalette } from "@em-spotify/shared/palette";
+import { type WidgetName, widgetNames, widgetTags, widgetTitles } from "@em-spotify/shared/widgets";
+import { computed, mount, signal, tags } from "ecmact";
+import { Button } from "#widget/configurator/controls/button.ts";
+import { ColorField } from "#widget/configurator/controls/color-field.ts";
+import { Select } from "#widget/configurator/controls/select.ts";
+import { Slider } from "#widget/configurator/controls/slider.ts";
+import { Tabs } from "#widget/configurator/controls/tabs.ts";
+import { TextBox } from "#widget/configurator/controls/text-box.ts";
+import { Chip, Switch } from "#widget/configurator/controls/toggle.ts";
 import {
   Canvas,
   Caption,
@@ -39,7 +39,7 @@ import {
   Shell,
   Stage,
   Title,
-} from '#widget/configurator/parts.ts';
+} from "#widget/configurator/parts.ts";
 import {
   embedPath,
   iframeSnippet,
@@ -48,7 +48,7 @@ import {
   relevant,
   scriptSnippet,
   shapeOf,
-} from '#widget/configurator/snippets.ts';
+} from "#widget/configurator/snippets.ts";
 import {
   flagOf,
   hiddenParts,
@@ -57,8 +57,8 @@ import {
   update,
   values,
   widget,
-} from '#widget/configurator/state.ts';
-import { frameHeight, partsFor, supports } from '#widget/configurator/support.ts';
+} from "#widget/configurator/state.ts";
+import { frameHeight, partsFor, supports } from "#widget/configurator/support.ts";
 
 const origin = location.origin;
 
@@ -69,7 +69,7 @@ const themeName = computed(() => values.value.theme ?? null, Object.is);
 // computed: read by the fallback of every color field
 const themeColors = computed(() =>
   resolvePalette(
-    parseOptions((name) => (name === 'theme' ? themeName.value : null)),
+    parseOptions((name) => (name === "theme" ? themeName.value : null)),
     null,
   ),
 );
@@ -113,7 +113,7 @@ const colorOf = (
       label,
       ColorField({
         label,
-        fallback: () => pick(themeColors.value).replace('#', ''),
+        fallback: () => pick(themeColors.value).replace("#", ""),
         value: textOf(name),
         onChange: (next) => {
           update(name, next);
@@ -150,10 +150,10 @@ const partChip = (part: (typeof hideableParts)[number]) =>
     { $hidden: hiddenWhen(() => !partsFor(widget.value).includes(part)) },
     Chip({
       label: part,
-      on: () => !(values.value.hide ?? '').split(',').includes(part),
+      on: () => !(values.value.hide ?? "").split(",").includes(part),
       onToggle: () => {
         const rest = hiddenParts().filter((item) => item !== part);
-        update('hide', (hiddenParts().includes(part) ? rest : [...rest, part]).join(','));
+        update("hide", (hiddenParts().includes(part) ? rest : [...rest, part]).join(","));
       },
     }),
   );
@@ -174,84 +174,84 @@ const widgetItems = widgetNames.map((name) => widgetTitles[name]);
 
 const widgetSelect = () =>
   labeled(
-    'Widget',
+    "Widget",
     Select({
-      label: 'Widget',
+      label: "Widget",
       items: widgetItems,
       value: () => widgetTitles[widget.value],
       onChange: (title) => {
-        widget.value = widgetNames.find((name) => widgetTitles[name] === title) ?? 'now-playing';
+        widget.value = widgetNames.find((name) => widgetTitles[name] === title) ?? "now-playing";
       },
     }),
   );
 
 const railTabs = [
-  { id: 'look', label: 'Look' },
-  { id: 'colors', label: 'Colors' },
-  { id: 'size', label: 'Size' },
-  { id: 'show', label: 'Show' },
+  { id: "look", label: "Look" },
+  { id: "colors", label: "Colors" },
+  { id: "size", label: "Size" },
+  { id: "show", label: "Show" },
 ] as const;
 
 const rail = () => {
-  const active = signal<string>('look');
+  const active = signal<string>("look");
   const panel = (id: string, ...children: Node[]) =>
     Panel({ $hidden: hiddenWhen(() => active.value !== id) }, ...children);
   return Rail(
     widgetSelect(),
     Tabs(railTabs, active),
     panel(
-      'look',
+      "look",
       Pair(
-        selectOf('theme', 'Theme', themeNames, defaultOptions.theme),
-        selectOf('layout', 'Layout', layoutNames, defaultOptions.layout),
+        selectOf("theme", "Theme", themeNames, defaultOptions.theme),
+        selectOf("layout", "Layout", layoutNames, defaultOptions.layout),
       ),
       Pair(
-        selectOf('lang', 'Language', languageNames, defaultOptions.lang),
-        selectOf('range', 'Period', rangeNames, defaultOptions.range),
+        selectOf("lang", "Language", languageNames, defaultOptions.lang),
+        selectOf("range", "Period", rangeNames, defaultOptions.range),
       ),
       only(
-        'font',
+        "font",
         labeled(
-          'Font family',
+          "Font family",
           TextBox({
-            label: 'Font family',
-            placeholder: 'Georgia, serif',
-            value: textOf('font'),
+            label: "Font family",
+            placeholder: "Georgia, serif",
+            value: textOf("font"),
             onChange: (next) => {
-              update('font', next.trim());
+              update("font", next.trim());
             },
           }),
         ),
       ),
     ),
     panel(
-      'colors',
+      "colors",
       Pair(
-        colorOf('background', 'Background', (palette) => palette.background),
-        colorOf('color', 'Text', (palette) => palette.text),
+        colorOf("background", "Background", (palette) => palette.background),
+        colorOf("color", "Text", (palette) => palette.text),
       ),
       Pair(
-        colorOf('accent', 'Accent', (palette) => palette.accent),
-        colorOf('bars', 'Waveform', (palette) => palette.bars),
+        colorOf("accent", "Accent", (palette) => palette.accent),
+        colorOf("bars", "Waveform", (palette) => palette.bars),
       ),
-      colorOf('progress', 'Progress', (palette) => palette.progress),
-      switchOf('cover-colors', 'Take colors from the cover', defaultOptions.coverColors),
+      colorOf("progress", "Progress", (palette) => palette.progress),
+      switchOf("cover-colors", "Take colors from the cover", defaultOptions.coverColors),
     ),
     panel(
-      'size',
-      sliderOf('radius', 'Corner radius', limits.radius, defaultOptions.radius),
-      sliderOf('width', 'Width', limits.width, defaultOptions.width, 4),
-      sliderOf('padding', 'Padding', limits.padding, defaultOptions.padding),
-      sliderOf('gap', 'Space after the cover', limits.gap, defaultOptions.gap),
-      sliderOf('count', 'Items', limits.count, defaultOptions.count),
-      sliderOf('refresh', 'Refresh, seconds', limits.refresh, defaultOptions.refresh),
+      "size",
+      sliderOf("radius", "Corner radius", limits.radius, defaultOptions.radius),
+      sliderOf("width", "Width", limits.width, defaultOptions.width, 4),
+      sliderOf("padding", "Padding", limits.padding, defaultOptions.padding),
+      sliderOf("gap", "Space after the cover", limits.gap, defaultOptions.gap),
+      sliderOf("count", "Items", limits.count, defaultOptions.count),
+      sliderOf("refresh", "Refresh, seconds", limits.refresh, defaultOptions.refresh),
     ),
     panel(
-      'show',
+      "show",
       Chips(hideableParts.map(partChip)),
-      switchOf('cover-blur', 'Blur the cover behind', defaultOptions.coverBlur),
-      switchOf('cover-bleed', 'Cover to the edges', defaultOptions.coverBleed),
-      switchOf('link', 'Link to the track', defaultOptions.link),
+      switchOf("cover-blur", "Blur the cover behind", defaultOptions.coverBlur),
+      switchOf("cover-bleed", "Cover to the edges", defaultOptions.coverBleed),
+      switchOf("link", "Link to the track", defaultOptions.link),
     ),
   );
 };
@@ -270,7 +270,7 @@ const widgetPane = () => Pane(() => previewFor(widget.value));
 
 const iframePreview = () =>
   tags.iframe({
-    title: 'Spotify',
+    title: "Spotify",
     src: () => embedPath(widget.value, current.value),
     width: () => current.value.width ?? String(defaultOptions.width),
     height: () => String(frameHeight(widget.value, shapeOf(current.value))),
@@ -278,25 +278,25 @@ const iframePreview = () =>
 
 const imagePreview = () =>
   tags.img({
-    alt: 'Spotify',
+    alt: "Spotify",
     src: () => imagePath(widget.value, current.value),
   });
 
 const tabs = [
-  { id: 'widget', label: 'Script' },
-  { id: 'iframe', label: 'Iframe' },
-  { id: 'image', label: 'Image' },
+  { id: "widget", label: "Script" },
+  { id: "iframe", label: "Iframe" },
+  { id: "image", label: "Image" },
 ] as const;
 
 const stage = () => {
-  const active = signal<string>('widget');
+  const active = signal<string>("widget");
   const copied = signal(false);
   const snippet = (): string => {
     const options = current.value;
-    if (active.value === 'iframe') {
+    if (active.value === "iframe") {
       return iframeSnippet(origin, widget.value, options);
     }
-    if (active.value === 'image') {
+    if (active.value === "image") {
       return imageSnippet(origin, widget.value, options);
     }
     return scriptSnippet(origin, widget.value, options);
@@ -305,15 +305,15 @@ const stage = () => {
   return Stage(
     Tabs(tabs, active),
     Canvas(
-      Pane({ $hidden: hiddenUnless('widget') }, widgetPane()),
-      Pane({ $hidden: hiddenUnless('iframe') }, iframePreview()),
-      Pane({ $hidden: hiddenUnless('image') }, imagePreview()),
+      Pane({ $hidden: hiddenUnless("widget") }, widgetPane()),
+      Pane({ $hidden: hiddenUnless("iframe") }, iframePreview()),
+      Pane({ $hidden: hiddenUnless("image") }, imagePreview()),
     ),
     CodeCard(
       CodeHead(
-        () => tabs.find((tab) => tab.id === active.value)?.label ?? '',
+        () => tabs.find((tab) => tab.id === active.value)?.label ?? "",
         Button(
-          () => (copied.value ? 'Copied' : 'Copy code'),
+          () => (copied.value ? "Copied" : "Copy code"),
           () => {
             void navigator.clipboard.writeText(snippet());
             copied.value = true;
@@ -323,7 +323,7 @@ const stage = () => {
           },
         ),
       ),
-      Code({ 'data-part': 'snippet' }, snippet),
+      Code({ "data-part": "snippet" }, snippet),
     ),
   );
 };
@@ -334,8 +334,8 @@ export const mountConfigurator = (selector: string): void => {
     Page(
       Shell(
         Header(
-          Title('Spotify widgets'),
-          Lead('Pick a widget and a look, then copy the code for your site.'),
+          Title("Spotify widgets"),
+          Lead("Pick a widget and a look, then copy the code for your site."),
         ),
         rail(),
         stage(),

@@ -1,12 +1,12 @@
-import { parseNowPlaying } from '@em-spotify/shared/parse';
-import type { NowPlaying } from '@em-spotify/shared/types';
-import { cachedJson } from '#worker/cache.ts';
-import { isMock } from '#worker/env.ts';
-import { mockNowPlaying } from '#worker/spotify/mock.ts';
-import { fetchNowPlaying } from '#worker/spotify/player.ts';
+import { parseNowPlaying } from "@em-spotify/shared/parse";
+import type { NowPlaying } from "@em-spotify/shared/types";
+import { cachedJson } from "#worker/cache.ts";
+import { isMock } from "#worker/env.ts";
+import { mockNowPlaying } from "#worker/spotify/mock.ts";
+import { fetchNowPlaying } from "#worker/spotify/player.ts";
 
 const advance = (value: NowPlaying, now: number): NowPlaying => {
-  if (value.state !== 'playing' || !value.track) {
+  if (value.state !== "playing" || !value.track) {
     return { ...value, fetchedAt: now };
   }
   const progressMs = Math.min(
@@ -21,7 +21,7 @@ export const loadNowPlaying = async (env: Env, ctx: ExecutionContext): Promise<N
   if (isMock(env)) {
     return mockNowPlaying(now);
   }
-  const { value, hit } = await cachedJson(ctx, 'now-playing', 4, parseNowPlaying, () =>
+  const { value, hit } = await cachedJson(ctx, "now-playing", 4, parseNowPlaying, () =>
     fetchNowPlaying(env, now),
   );
   return hit ? advance(value, now) : value;

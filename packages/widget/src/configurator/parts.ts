@@ -1,5 +1,5 @@
-import { styled } from 'ecmact';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { styled } from "ecmact";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 export const Page = styled.div`
   position: fixed;
@@ -7,7 +7,7 @@ export const Page = styled.div`
   overflow: auto;
   background: ${tokens.ink};
   color: ${tokens.text};
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 `;
 
@@ -50,7 +50,7 @@ export const Rail = styled.div`
 `;
 
 export const Panel = styled.div<{ $hidden?: boolean }>`
-  display: ${(props) => (props.$hidden ? 'none' : 'grid')};
+  display: ${(props) => (props.$hidden ? "none" : "grid")};
   gap: 14px;
 `;
 
@@ -104,7 +104,7 @@ export const Canvas = styled.div`
 `;
 
 export const Pane = styled.div<{ $hidden?: boolean }>`
-  display: ${(props) => (props.$hidden ? 'none' : 'block')};
+  display: ${(props) => (props.$hidden ? "none" : "block")};
   max-width: 100%;
 
   iframe {
@@ -149,5 +149,5 @@ export const Code = styled.div`
 `;
 
 export const Only = styled.div<{ $hidden?: boolean }>`
-  display: ${(props) => (props.$hidden ? 'none' : 'contents')};
+  display: ${(props) => (props.$hidden ? "none" : "contents")};
 `;

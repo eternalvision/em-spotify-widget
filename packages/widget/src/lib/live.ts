@@ -1,5 +1,5 @@
-import { type Signal, signal } from 'ecmact';
-import { startPolling } from '#widget/lib/poller.ts';
+import { type Signal, signal } from "ecmact";
+import { startPolling } from "#widget/lib/poller.ts";
 
 interface LiveConfig {
   endpoint: () => string;

@@ -1,4 +1,4 @@
-import { isRecord, listOf, numberOf, textOf } from '@em-spotify/shared/guards';
+import { isRecord, listOf, numberOf, textOf } from "@em-spotify/shared/guards";
 import {
   parsePlaylists,
   parseProfile,
@@ -6,7 +6,7 @@ import {
   parseRecent,
   parseTopArtists,
   parseTopTracks,
-} from '@em-spotify/shared/parse';
+} from "@em-spotify/shared/parse";
 import type {
   ArtistSummary,
   Playlists,
@@ -16,11 +16,11 @@ import type {
   Recent,
   TopArtists,
   TopTracks,
-} from '@em-spotify/shared/types';
-import { cachedJson } from '#worker/cache.ts';
-import { isMock } from '#worker/env.ts';
-import { spotifyGet } from '#worker/spotify/client.ts';
-import { firstImage, summaryOf } from '#worker/spotify/items.ts';
+} from "@em-spotify/shared/types";
+import { cachedJson } from "#worker/cache.ts";
+import { isMock } from "#worker/env.ts";
+import { spotifyGet } from "#worker/spotify/client.ts";
+import { firstImage, summaryOf } from "#worker/spotify/items.ts";
 import {
   mockPlaylists,
   mockProfile,
@@ -28,14 +28,14 @@ import {
   mockRecent,
   mockTopArtists,
   mockTopTracks,
-} from '#worker/spotify/mock-data.ts';
+} from "#worker/spotify/mock-data.ts";
 
-export type Range = 'short' | 'medium' | 'long';
+export type Range = "short" | "medium" | "long";
 
 const rangeParam: Record<Range, string> = {
-  short: 'short_term',
-  medium: 'medium_term',
-  long: 'long_term',
+  short: "short_term",
+  medium: "medium_term",
+  long: "long_term",
 };
 
 const linkOf = (value: Record<string, unknown>): string | null =>
@@ -45,7 +45,7 @@ const recentOf = (body: unknown, now: number): Recent => ({
   fetchedAt: now,
   items: (isRecord(body) ? listOf(body.items) : []).flatMap((entry) => {
     const track = isRecord(entry) ? summaryOf(entry.track) : null;
-    const playedAt = isRecord(entry) ? Date.parse(textOf(entry.played_at) ?? '') : Number.NaN;
+    const playedAt = isRecord(entry) ? Date.parse(textOf(entry.played_at) ?? "") : Number.NaN;
     return track && Number.isFinite(playedAt) ? [{ track, playedAt }] : [];
   }),
 });
@@ -72,7 +72,7 @@ const artistOf = (item: unknown): ArtistSummary | null => {
     name,
     imageUrl: firstImage(item),
     url: linkOf(item) ?? `https://open.spotify.com/artist/${id}`,
-    genres: listOf(item.genres).filter((genre): genre is string => typeof genre === 'string'),
+    genres: listOf(item.genres).filter((genre): genre is string => typeof genre === "string"),
     followers: isRecord(item.followers) ? (numberOf(item.followers.total) ?? 0) : 0,
   };
 };
@@ -96,7 +96,7 @@ const queueOf = (body: unknown, now: number): Queue => ({
 
 const profileOf = (body: unknown, now: number): Profile => {
   const user = isRecord(body) ? body : {};
-  const id = textOf(user.id) ?? 'unknown';
+  const id = textOf(user.id) ?? "unknown";
   return {
     id,
     name: textOf(user.display_name) ?? id,
@@ -141,8 +141,8 @@ export const loadRecent = async (env: Env, ctx: ExecutionContext): Promise<Recen
   if (isMock(env)) {
     return mockRecent(now);
   }
-  const { value } = await cachedJson(ctx, 'recent', 30, parseRecent, async () =>
-    recentOf(await spotifyGet(env, '/me/player/recently-played?limit=20', now), now),
+  const { value } = await cachedJson(ctx, "recent", 30, parseRecent, async () =>
+    recentOf(await spotifyGet(env, "/me/player/recently-played?limit=20", now), now),
   );
   return value;
 };
@@ -188,8 +188,8 @@ export const loadQueue = async (env: Env, ctx: ExecutionContext): Promise<Queue>
   if (isMock(env)) {
     return mockQueue(now);
   }
-  const { value } = await cachedJson(ctx, 'queue', 5, parseQueue, async () =>
-    queueOf(await spotifyGet(env, '/me/player/queue', now), now),
+  const { value } = await cachedJson(ctx, "queue", 5, parseQueue, async () =>
+    queueOf(await spotifyGet(env, "/me/player/queue", now), now),
   );
   return value;
 };
@@ -199,8 +199,8 @@ export const loadProfile = async (env: Env, ctx: ExecutionContext): Promise<Prof
   if (isMock(env)) {
     return mockProfile(now);
   }
-  const { value } = await cachedJson(ctx, 'profile', 600, parseProfile, async () =>
-    profileOf(await spotifyGet(env, '/me', now), now),
+  const { value } = await cachedJson(ctx, "profile", 600, parseProfile, async () =>
+    profileOf(await spotifyGet(env, "/me", now), now),
   );
   return value;
 };
@@ -210,8 +210,8 @@ export const loadPlaylists = async (env: Env, ctx: ExecutionContext): Promise<Pl
   if (isMock(env)) {
     return mockPlaylists(now);
   }
-  const { value } = await cachedJson(ctx, 'playlists', 600, parsePlaylists, async () =>
-    playlistsOf(await spotifyGet(env, '/me/playlists?limit=50', now), now),
+  const { value } = await cachedJson(ctx, "playlists", 600, parsePlaylists, async () =>
+    playlistsOf(await spotifyGet(env, "/me/playlists?limit=50", now), now),
   );
   return value;
 };

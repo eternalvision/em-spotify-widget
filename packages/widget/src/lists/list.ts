@@ -1,4 +1,4 @@
-import { listTexts } from '@em-spotify/shared/texts';
+import { listTexts } from "@em-spotify/shared/texts";
 import {
   type Child,
   computed,
@@ -8,11 +8,11 @@ import {
   signal,
   ThemeProvider,
   untracked,
-} from 'ecmact';
-import { logoMarkup } from '#widget/card/logo.ts';
-import { createCommon, hides } from '#widget/lib/common.ts';
-import { createLive } from '#widget/lib/live.ts';
-import { type Attrs, endpointOf } from '#widget/lib/props.ts';
+} from "ecmact";
+import { logoMarkup } from "#widget/card/logo.ts";
+import { createCommon, hides } from "#widget/lib/common.ts";
+import { createLive } from "#widget/lib/live.ts";
+import { type Attrs, endpointOf } from "#widget/lib/props.ts";
 import {
   Body,
   Heading,
@@ -28,8 +28,8 @@ import {
   Text,
   Thumb,
   ThumbImage,
-} from '#widget/lists/parts.ts';
-import type { ListSpec, RowModel } from '@em-spotify/shared/lists';
+} from "#widget/lists/parts.ts";
+import type { ListSpec, RowModel } from "@em-spotify/shared/lists";
 
 /**
  * One row of a list. The object is made when its key appears, stays while the key is in the list
@@ -89,9 +89,9 @@ export const buildList = <T>(host: HTMLElement, attrs: Attrs, spec: ListSpec<T>)
   // computed: read by the heading, the subheading and the message, and by `$` props elsewhere
   // (a styled element takes a value or a signal, not a function)
   const texts = computed(() => listTexts[options.value.lang], Object.is);
-  const hideCover = hides(options, 'cover');
-  const hideArtist = hides(options, 'artist');
-  const hideMeta = hides(options, 'meta');
+  const hideCover = hides(options, "cover");
+  const hideArtist = hides(options, "artist");
+  const hideMeta = hides(options, "meta");
   // computed: a `$` prop takes a value or a signal; every row reads it
   const linked = computed(() => options.value.link, Object.is);
   // computed with Object.is: the effect that starts the poller reads it, and a change of
@@ -113,7 +113,7 @@ export const buildList = <T>(host: HTMLElement, attrs: Attrs, spec: ListSpec<T>)
     live.data.value = null;
     return untracked(() =>
       live.start({
-        endpoint: () => `${endpointOf(attrs.peek('api'), spec.path)}${search ? `?${search}` : ''}`,
+        endpoint: () => `${endpointOf(attrs.peek("api"), spec.path)}${search ? `?${search}` : ""}`,
         interval: () => options.peek().refresh,
       }),
     );
@@ -139,11 +139,11 @@ export const buildList = <T>(host: HTMLElement, attrs: Attrs, spec: ListSpec<T>)
   const renderRow = (row: ListRow) =>
     Row(
       {
-        'data-part': 'row',
+        "data-part": "row",
         $linked: linked,
-        href: () => (options.value.link ? row.url : ''),
-        target: '_blank',
-        rel: 'noopener noreferrer',
+        href: () => (options.value.link ? row.url : ""),
+        target: "_blank",
+        rel: "noopener noreferrer",
         onclick: (event) => {
           if (!options.peek().link) {
             event.preventDefault();
@@ -152,53 +152,53 @@ export const buildList = <T>(host: HTMLElement, attrs: Attrs, spec: ListSpec<T>)
       },
       Rank(
         {
-          'data-part': 'rank',
+          "data-part": "rank",
           // computed: a `$` prop takes a value or a signal; one per row, it follows the rank
           $hidden: computed(() => hideMeta.value || row.rank.value === null, Object.is),
         },
-        () => String(row.rank.value ?? ''),
+        () => String(row.rank.value ?? ""),
       ),
       Thumb(
-        { 'data-part': 'cover', $hidden: hideCover, $round: row.round },
-        ThumbImage({ alt: '', src: () => row.image.value ?? '' }),
+        { "data-part": "cover", $hidden: hideCover, $round: row.round },
+        ThumbImage({ alt: "", src: () => row.image.value ?? "" }),
       ),
       Body(
-        Text({ 'data-part': 'title', $strong: true }, () => row.title.value),
+        Text({ "data-part": "title", $strong: true }, () => row.title.value),
         Text(
           {
-            'data-part': 'subtitle',
-            $tone: 'muted',
+            "data-part": "subtitle",
+            $tone: "muted",
             $size: 13,
             // computed: one per row, it follows the subtitle
-            $hidden: computed(() => hideArtist.value || row.subtitle.value === '', Object.is),
+            $hidden: computed(() => hideArtist.value || row.subtitle.value === "", Object.is),
           },
           () => row.subtitle.value,
         ),
       ),
       Meta(
         {
-          'data-part': 'meta',
+          "data-part": "meta",
           // computed: one per row, it follows the meta text
-          $hidden: computed(() => hideMeta.value || row.meta.value === '', Object.is),
+          $hidden: computed(() => hideMeta.value || row.meta.value === "", Object.is),
         },
         () => row.meta.value,
       ),
     );
 
   const panel = Panel(
-    { 'data-part': 'panel' },
+    { "data-part": "panel" },
     Heading(
-      { 'data-part': 'heading', $hidden: hides(options, 'heading') },
-      HeadingText({ 'data-part': 'heading-text' }, () => spec.heading(texts.value)),
+      { "data-part": "heading", $hidden: hides(options, "heading") },
+      HeadingText({ "data-part": "heading-text" }, () => spec.heading(texts.value)),
       Subheading(() => spec.subheading(texts.value, options.value)),
-      Mark({ 'data-part': 'logo', $hidden: hides(options, 'logo'), html: logoMarkup }),
+      Mark({ "data-part": "logo", $hidden: hides(options, "logo"), html: logoMarkup }),
     ),
-    Rows({ 'data-part': 'rows' }, each(rows, renderRow, { by: (row) => row.key })),
-    Message({ 'data-part': 'message' }, () => {
+    Rows({ "data-part": "rows" }, each(rows, renderRow, { by: (row) => row.key })),
+    Message({ "data-part": "message" }, () => {
       if (live.data.value === null) {
-        return live.failed.value ? texts.value.unavailable : '';
+        return live.failed.value ? texts.value.unavailable : "";
       }
-      return models.value.length === 0 ? texts.value.empty : '';
+      return models.value.length === 0 ? texts.value.empty : "";
     }),
   );
 

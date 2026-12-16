@@ -1,1 +1,1 @@
-export const isMock = (env: Env): boolean => env.MOCK === 'true';
+export const isMock = (env: Env): boolean => env.MOCK === "true";

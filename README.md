@@ -114,14 +114,12 @@ For production, store the same two values as Worker secrets with `wrangler secre
   src="https://spotify-widget.example.com/embed?theme=light"
   width="320"
   height="508"
-  style="border:0"
-></iframe>
+  style="border:0"></iframe>
 <iframe
   src="https://spotify-widget.example.com/embed?widget=recent&count=5"
   width="320"
   height="360"
-  style="border:0"
-></iframe>
+  style="border:0"></iframe>
 ```
 
 ```html

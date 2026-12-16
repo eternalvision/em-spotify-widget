@@ -1,5 +1,5 @@
 const toHex = (red: number, green: number, blue: number): string =>
-  `#${[red, green, blue].map((value) => Math.round(value).toString(16).padStart(2, '0')).join('')}`;
+  `#${[red, green, blue].map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
 
 const lift = (red: number, green: number, blue: number): string => {
   const max = Math.max(red, green, blue) / 255;

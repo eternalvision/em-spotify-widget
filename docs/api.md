@@ -41,7 +41,7 @@ interface Track extends TrackSummary {
 
 // /api/now-playing
 interface NowPlaying {
-  state: 'playing' | 'paused' | 'idle';
+  state: "playing" | "paused" | "idle";
   track: Track | null; // null when idle
   fetchedAt: number;
 }

@@ -1,6 +1,6 @@
-import { styled } from 'ecmact';
-import { pressable } from '#widget/configurator/controls/press.ts';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { styled } from "ecmact";
+import { pressable } from "#widget/configurator/controls/press.ts";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 const Surface = styled.div`
   display: inline-flex;
@@ -32,4 +32,4 @@ const Surface = styled.div`
 `;
 
 export const Button = (label: () => string, onPress: () => void) =>
-  Surface({ role: 'button', ...pressable(onPress) }, label);
+  Surface({ role: "button", ...pressable(onPress) }, label);

@@ -8,10 +8,10 @@ import {
   settleAnimations,
   textOf,
   widgetSelector,
-} from './collector.ts';
-import { applySheets, finish, loadScript, paramsOf, waitFor } from './page-support.ts';
-import { playing, scenarios, tagOf } from './scenarios.ts';
-import { installStub } from './stub.ts';
+} from "./collector.ts";
+import { applySheets, finish, loadScript, paramsOf, waitFor } from "./page-support.ts";
+import { playing, scenarios, tagOf } from "./scenarios.ts";
+import { installStub } from "./stub.ts";
 
 const params = paramsOf();
 const scenario = scenarios.find((item) => item.id === params.scenario);
@@ -24,19 +24,19 @@ const partOf = (element: Element | null): string => {
     }
     node = node.parentNode instanceof ShadowRoot ? node.parentNode.host : node.parentNode;
   }
-  return '(none)';
+  return "(none)";
 };
 
 const titleOf = (host: Element): string =>
   textOf(deepAll(host.shadowRoot ?? host, '[data-part="title"]').at(0) ?? host);
 
 const settle = async (host: HTMLElement, calls: number): Promise<void> => {
-  await waitFor(() => (window.__stub?.calls.length ?? 0) >= calls, 'the first answer');
+  await waitFor(() => (window.__stub?.calls.length ?? 0) >= calls, "the first answer");
   await waitFor(
-    () => getComputedStyle(host).opacity === '1' && host.style.opacity === '1',
-    'the fade-in of the host',
+    () => getComputedStyle(host).opacity === "1" && host.style.opacity === "1",
+    "the fade-in of the host",
   );
-  await waitFor(() => imagesLoaded(host.shadowRoot ?? host), 'the images');
+  await waitFor(() => imagesLoaded(host.shadowRoot ?? host), "the images");
   settleAnimations();
   await nextFrame();
   await nextFrame();
@@ -46,16 +46,16 @@ const settle = async (host: HTMLElement, calls: number): Promise<void> => {
 const rowsBetweenPolls = async (host: HTMLElement): Promise<unknown> => {
   const marked = new Set<Element>();
   const scope = host.shadowRoot ?? host;
-  const all = (): Element[] => [...deepAll(scope, '*')];
+  const all = (): Element[] => [...deepAll(scope, "*")];
   all().forEach((element) => marked.add(element));
   const rowsBefore = deepAll(scope, '[data-part="row"]');
-  const imagesBefore = deepAll(scope, 'img');
+  const imagesBefore = deepAll(scope, "img");
   const calls = window.__stub?.calls.length ?? 0;
-  document.dispatchEvent(new Event('visibilitychange'));
-  await waitFor(() => (window.__stub?.calls.length ?? 0) > calls, 'the second poll');
+  document.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => (window.__stub?.calls.length ?? 0) > calls, "the second poll");
   await new Promise((resolve) => setTimeout(resolve, 400));
   const rowsAfter = deepAll(scope, '[data-part="row"]');
-  const imagesAfter = deepAll(scope, 'img');
+  const imagesAfter = deepAll(scope, "img");
   return {
     scenario: params.scenario,
     build: params.build,
@@ -72,14 +72,14 @@ const rowsBetweenPolls = async (host: HTMLElement): Promise<unknown> => {
 const trackChange = async (host: HTMLElement): Promise<void> => {
   const stub = window.__stub;
   if (!stub) {
-    throw new Error('no stub');
+    throw new Error("no stub");
   }
   const calls = stub.calls.length;
   stub.animations.length = 0;
   stub.answers = { ...stub.answers, ...playing(2) };
-  document.dispatchEvent(new Event('visibilitychange'));
-  await waitFor(() => stub.calls.length > calls, 'the second answer');
-  await waitFor(() => titleOf(host) === 'Sample track 2', 'the new title');
+  document.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => stub.calls.length > calls, "the second answer");
+  await waitFor(() => titleOf(host) === "Sample track 2", "the new title");
   // the cover crossfade starts when the new image has loaded
   await new Promise((resolve) => setTimeout(resolve, 700));
   const frames = (time: number): unknown =>
@@ -117,7 +117,7 @@ const run = async (): Promise<void> => {
   if (!scenario) {
     throw new Error(`unknown scenario ${params.scenario}`);
   }
-  installStub(scenario.answers, params.motion === 'reduce');
+  installStub(scenario.answers, params.motion === "reduce");
   await applySheets(params.sheets);
   const host = document.createElement(tagOf(scenario));
   Object.entries(scenario.attributes).forEach(([name, value]) => {
@@ -126,9 +126,9 @@ const run = async (): Promise<void> => {
   Object.entries(scenario.style ?? {}).forEach(([name, value]) => {
     host.style.setProperty(name, value);
   });
-  const stage = document.querySelector('#stage');
+  const stage = document.querySelector("#stage");
   const src = `/${params.build}/widget.js`;
-  if (params.order === 'after') {
+  if (params.order === "after") {
     stage?.append(host);
     await loadScript(src);
   } else {
@@ -137,11 +137,11 @@ const run = async (): Promise<void> => {
   }
   const firstPaint = firstPaintOf(host);
   await settle(host, 1);
-  if (params.mode === 'rows') {
+  if (params.mode === "rows") {
     window.__result = await rowsBetweenPolls(host);
     return;
   }
-  if (params.mode === 'change') {
+  if (params.mode === "change") {
     await trackChange(host);
     return;
   }

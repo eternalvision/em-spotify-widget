@@ -1,5 +1,5 @@
-import { styled } from 'ecmact';
-import { clamp, tokens } from '#widget/configurator/controls/tokens.ts';
+import { styled } from "ecmact";
+import { clamp, tokens } from "#widget/configurator/controls/tokens.ts";
 
 const Track = styled.div`
   position: relative;
@@ -9,7 +9,7 @@ const Track = styled.div`
   touch-action: none;
 
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 8px;
     right: 0;
@@ -87,19 +87,19 @@ export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig)
   };
   const targetOf = (key: string): number | null => {
     switch (key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
+      case "ArrowRight":
+      case "ArrowUp":
         return value() + step;
-      case 'ArrowLeft':
-      case 'ArrowDown':
+      case "ArrowLeft":
+      case "ArrowDown":
         return value() - step;
-      case 'PageUp':
+      case "PageUp":
         return value() + (max - min) / 10;
-      case 'PageDown':
+      case "PageDown":
         return value() - (max - min) / 10;
-      case 'Home':
+      case "Home":
         return min;
-      case 'End':
+      case "End":
         return max;
       default:
         return null;
@@ -138,12 +138,12 @@ export const Slider = ({ label, min, max, step, value, onChange }: SliderConfig)
       },
       Fill({ style: { width: percent } }),
       Thumb({
-        role: 'slider',
+        role: "slider",
         tabindex: 0,
-        'aria-label': label,
-        'aria-valuemin': min,
-        'aria-valuemax': max,
-        'aria-valuenow': value,
+        "aria-label": label,
+        "aria-valuemin": min,
+        "aria-valuemax": max,
+        "aria-valuenow": value,
         style: { left: percent },
         onkeydown: keydown,
       }),

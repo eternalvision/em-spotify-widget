@@ -1,9 +1,9 @@
-import { type AttributeName, attributeNames } from '@em-spotify/shared/options';
-import type { Child } from 'ecmact';
+import { type AttributeName, attributeNames } from "@em-spotify/shared/options";
+import type { Child } from "ecmact";
 
-type Name = AttributeName | 'api';
+type Name = AttributeName | "api";
 
-const names: readonly Name[] = [...attributeNames, 'api'];
+const names: readonly Name[] = [...attributeNames, "api"];
 
 /**
  * The attributes of the widgets for `defineWidget`. The default of every one is `''`: 3.x cannot
@@ -11,7 +11,7 @@ const names: readonly Name[] = [...attributeNames, 'api'];
  * read only to follow the attribute.
  */
 export const attributes: Readonly<Record<string, string>> = Object.fromEntries(
-  names.map((name) => [name, '']),
+  names.map((name) => [name, ""]),
 );
 
 /** Reads an attribute of the host: `null` when absent, `''` when empty, the text otherwise. */
@@ -55,5 +55,5 @@ export const endpointOf = (
   query: Record<string, string> = {},
 ): string => {
   const search = new URLSearchParams(query).toString();
-  return `${(api ?? scriptOrigin).replace(/\/$/, '')}${path}${search ? `?${search}` : ''}`;
+  return `${(api ?? scriptOrigin).replace(/\/$/, "")}${path}${search ? `?${search}` : ""}`;
 };

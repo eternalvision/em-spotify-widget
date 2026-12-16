@@ -1,4 +1,4 @@
-import { createHttp } from 'ecmact';
+import { createHttp } from "ecmact";
 
 interface PollingConfig<T> {
   endpoint: () => string;
@@ -21,7 +21,7 @@ export const startPolling = <T>(config: PollingConfig<T>): (() => void) => {
       await client.get(config.endpoint(), { signal: controller.signal }).data,
     );
     if (data === null) {
-      throw new Error('unexpected response');
+      throw new Error("unexpected response");
     }
     config.onData(data);
   };
@@ -51,13 +51,13 @@ export const startPolling = <T>(config: PollingConfig<T>): (() => void) => {
     }
   };
 
-  document.addEventListener('visibilitychange', onVisible);
+  document.addEventListener("visibilitychange", onVisible);
   void tick();
 
   return () => {
     state.stopped = true;
     clearTimeout(timer);
     controller?.abort();
-    document.removeEventListener('visibilitychange', onVisible);
+    document.removeEventListener("visibilitychange", onVisible);
   };
 };

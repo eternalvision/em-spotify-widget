@@ -1,12 +1,12 @@
-import type { CardOptions } from '@em-spotify/shared/options';
-import { parseNowPlaying } from '@em-spotify/shared/parse';
-import type { PlaybackState, Track } from '@em-spotify/shared/types';
-import { computed, effect, type ReadonlySignal, type Signal } from 'ecmact';
-import { accentSource, coverAccent } from '#widget/lib/cover-color.ts';
-import { whileConnected } from '#widget/lib/common.ts';
-import { createPlayer } from '#widget/lib/player.ts';
-import { startPolling } from '#widget/lib/poller.ts';
-import { type Attrs, endpointOf } from '#widget/lib/props.ts';
+import type { CardOptions } from "@em-spotify/shared/options";
+import { parseNowPlaying } from "@em-spotify/shared/parse";
+import type { PlaybackState, Track } from "@em-spotify/shared/types";
+import { computed, effect, type ReadonlySignal, type Signal } from "ecmact";
+import { accentSource, coverAccent } from "#widget/lib/cover-color.ts";
+import { whileConnected } from "#widget/lib/common.ts";
+import { createPlayer } from "#widget/lib/player.ts";
+import { startPolling } from "#widget/lib/poller.ts";
+import { type Attrs, endpointOf } from "#widget/lib/props.ts";
 
 /**
  * The state of a now playing widget. Call it at the top level of a builder: it starts the poller
@@ -20,11 +20,11 @@ export const createNowPlaying = (
   const player = createPlayer();
   // computed: both are read by several parts of a widget (M05, section 7.5); `state` has an
   // equality function so a poll with the same state tells nobody
-  const state = computed<PlaybackState>(() => player.snapshot?.data.state ?? 'idle', Object.is);
+  const state = computed<PlaybackState>(() => player.snapshot?.data.state ?? "idle", Object.is);
   const track = computed(() => player.snapshot?.data.track ?? null);
   whileConnected(() =>
     startPolling({
-      endpoint: () => endpointOf(attrs.peek('api'), '/api/now-playing'),
+      endpoint: () => endpointOf(attrs.peek("api"), "/api/now-playing"),
       interval: () => options.peek().refresh,
       parse: parseNowPlaying,
       onData: (data) => {
@@ -51,7 +51,7 @@ export const createNowPlaying = (
 export const followCoverAccent = (
   accent: Signal<string | null>,
   options: ReadonlySignal<CardOptions>,
-  track: ReadonlySignal<Pick<Track, 'thumbUrl' | 'coverUrl'> | null>,
+  track: ReadonlySignal<Pick<Track, "thumbUrl" | "coverUrl"> | null>,
 ): void => {
   // computed with Object.is: an effect reads it, and a poll that brings the same address does not
   // run the effect again (a computed without an equality function tells its readers every time)

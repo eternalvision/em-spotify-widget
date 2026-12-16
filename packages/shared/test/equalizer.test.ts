@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { barTimings, equalizerBars } from '#shared/equalizer.ts';
+import { describe, expect, it } from "vitest";
+import { barTimings, equalizerBars } from "#shared/equalizer.ts";
 
-describe('barTimings', () => {
-  it('gives every bar its own cycle that stays inside the bar', () => {
-    const timings = barTimings('track', equalizerBars);
+describe("barTimings", () => {
+  it("gives every bar its own cycle that stays inside the bar", () => {
+    const timings = barTimings("track", equalizerBars);
     expect(timings).toHaveLength(equalizerBars);
     timings.forEach((timing) => {
       expect(timing.high).toBeLessThanOrEqual(1);
@@ -14,9 +14,9 @@ describe('barTimings', () => {
   });
 });
 
-describe('barTimings determinism', () => {
-  it('is the same for the same track and differs between tracks', () => {
-    expect(barTimings('a', 10)).toEqual(barTimings('a', 10));
-    expect(barTimings('a', 10)).not.toEqual(barTimings('b', 10));
+describe("barTimings determinism", () => {
+  it("is the same for the same track and differs between tracks", () => {
+    expect(barTimings("a", 10)).toEqual(barTimings("a", 10));
+    expect(barTimings("a", 10)).not.toEqual(barTimings("b", 10));
   });
 });

@@ -1,6 +1,6 @@
-import { accessTokenOf } from '#worker/spotify/token.ts';
+import { accessTokenOf } from "#worker/spotify/token.ts";
 
-const base = 'https://api.spotify.com/v1';
+const base = "https://api.spotify.com/v1";
 
 export const spotifyGet = async (env: Env, path: string, now: number): Promise<unknown> => {
   const token = await accessTokenOf(env, now);
@@ -9,7 +9,7 @@ export const spotifyGet = async (env: Env, path: string, now: number): Promise<u
     return null;
   }
   if (!response.ok) {
-    throw new Error(`spotify request ${path.split('?')[0] ?? path} failed with ${response.status}`);
+    throw new Error(`spotify request ${path.split("?")[0] ?? path} failed with ${response.status}`);
   }
   return response.json();
 };

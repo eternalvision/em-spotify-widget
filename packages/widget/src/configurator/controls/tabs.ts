@@ -1,6 +1,6 @@
-import { computed, type Signal, styled } from 'ecmact';
-import { flagText } from '#widget/configurator/controls/press.ts';
-import { tokens } from '#widget/configurator/controls/tokens.ts';
+import { computed, type Signal, styled } from "ecmact";
+import { flagText } from "#widget/configurator/controls/press.ts";
+import { tokens } from "#widget/configurator/controls/tokens.ts";
 
 const List = styled.div`
   display: inline-flex;
@@ -13,7 +13,7 @@ const List = styled.div`
 const Tab = styled.div<{ $on?: boolean }>`
   padding: 7px 16px;
   border-radius: 9px;
-  background: ${(props) => (props.$on ? tokens.lineStrong : 'transparent')};
+  background: ${(props) => (props.$on ? tokens.lineStrong : "transparent")};
   color: ${(props) => (props.$on ? tokens.text : tokens.muted)};
   font-size: 13px;
   font-weight: 600;
@@ -42,16 +42,16 @@ export const Tabs = (items: readonly TabItem[], active: Signal<string>) => {
     }
   };
   return List(
-    { role: 'tablist' },
+    { role: "tablist" },
     items.map((item, index) => {
       // computed: a `$` prop of a styled element takes a value or a signal, not a function
       const on = computed(() => active.value === item.id, Object.is);
       return Tab(
         {
-          role: 'tab',
+          role: "tab",
           $on: on,
           tabindex: () => (on.value ? 0 : -1),
-          'aria-selected': flagText(on),
+          "aria-selected": flagText(on),
           ref: (element) => {
             elements[index] = element;
           },
@@ -59,9 +59,9 @@ export const Tabs = (items: readonly TabItem[], active: Signal<string>) => {
             active.value = item.id;
           },
           onkeydown: (event) => {
-            if (event.key === 'ArrowRight') {
+            if (event.key === "ArrowRight") {
               select((index + 1) % items.length);
-            } else if (event.key === 'ArrowLeft') {
+            } else if (event.key === "ArrowLeft") {
               select((index + items.length - 1) % items.length);
             }
           },

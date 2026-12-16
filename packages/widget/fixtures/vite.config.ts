@@ -1,5 +1,5 @@
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -8,8 +8,8 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
  * builds are under `/2x/` and `/3x/` (plan 3.7). The Worker routes are not served.
  */
 export default defineConfig({
-  root: here('.'),
-  publicDir: here('../../../.compare.local'),
-  appType: 'mpa',
-  server: { host: '127.0.0.1', port: 5190, strictPort: true, hmr: false },
+  root: here("."),
+  publicDir: here("../../../.compare.local"),
+  appType: "mpa",
+  server: { host: "127.0.0.1", port: 5190, strictPort: true, hmr: false },
 });

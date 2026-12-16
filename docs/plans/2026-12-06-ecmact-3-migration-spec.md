@@ -311,8 +311,8 @@ svg {
 [data-part] {
   display: none !important;
 }
-[class^='em-'],
-[class*=' em-'] {
+[class^="em-"],
+[class*=" em-"] {
   visibility: hidden !important;
 }
 ```

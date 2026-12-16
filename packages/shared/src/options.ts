@@ -1,42 +1,42 @@
-export const themeNames = ['dark', 'light', 'green'] as const;
-export const layoutNames = ['vertical', 'horizontal', 'square'] as const;
-export const languageNames = ['en', 'ru', 'uk', 'cs'] as const;
-export const rangeNames = ['short', 'medium', 'long'] as const;
+export const themeNames = ["dark", "light", "green"] as const;
+export const layoutNames = ["vertical", "horizontal", "square"] as const;
+export const languageNames = ["en", "ru", "uk", "cs"] as const;
+export const rangeNames = ["short", "medium", "long"] as const;
 export const hideableParts = [
-  'cover',
-  'title',
-  'artist',
-  'album',
-  'progress',
-  'wave-progress',
-  'equalizer',
-  'logo',
-  'label',
-  'heading',
-  'meta',
+  "cover",
+  "title",
+  "artist",
+  "album",
+  "progress",
+  "wave-progress",
+  "equalizer",
+  "logo",
+  "label",
+  "heading",
+  "meta",
 ] as const;
 export const attributeNames = [
-  'theme',
-  'layout',
-  'lang',
-  'background',
-  'color',
-  'accent',
-  'bars',
-  'progress',
-  'font',
-  'radius',
-  'width',
-  'padding',
-  'gap',
-  'hide',
-  'cover-colors',
-  'cover-blur',
-  'cover-bleed',
-  'link',
-  'refresh',
-  'range',
-  'count',
+  "theme",
+  "layout",
+  "lang",
+  "background",
+  "color",
+  "accent",
+  "bars",
+  "progress",
+  "font",
+  "radius",
+  "width",
+  "padding",
+  "gap",
+  "hide",
+  "cover-colors",
+  "cover-blur",
+  "cover-bleed",
+  "link",
+  "refresh",
+  "range",
+  "count",
 ] as const;
 
 export type ThemeName = (typeof themeNames)[number];
@@ -84,7 +84,7 @@ const oneOf = <T extends string>(values: readonly T[], value: string | null, fal
   values.find((item) => item === value?.trim()) ?? fallback;
 
 const hexOf = (value: string | null): string | null => {
-  const clean = value?.trim().replace(/^#/, '') ?? '';
+  const clean = value?.trim().replace(/^#/, "") ?? "";
   return /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(clean) ? `#${clean.toLowerCase()}` : null;
 };
 
@@ -94,27 +94,27 @@ const numberOf = (
   fallback: number,
 ): number => {
   const parsed = Number(value);
-  if (value === null || value.trim() === '' || !Number.isFinite(parsed)) {
+  if (value === null || value.trim() === "" || !Number.isFinite(parsed)) {
     return fallback;
   }
   return Math.min(range.max, Math.max(range.min, Math.round(parsed)));
 };
 
 const flagOf = (value: string | null, fallback: boolean): boolean =>
-  value === null ? fallback : !['false', '0', 'no', 'off'].includes(value.trim().toLowerCase());
+  value === null ? fallback : !["false", "0", "no", "off"].includes(value.trim().toLowerCase());
 
 const listOf = <T extends string>(values: readonly T[], value: string | null): T[] =>
-  (value?.split(',') ?? [])
+  (value?.split(",") ?? [])
     .map((item) => item.trim())
     .filter((item): item is T => values.some((known) => known === item));
 
 const fontOf = (value: string | null): string | null =>
-  value !== null && /^[\w\s,'"-]{1,80}$/.test(value) && value.trim() !== '' ? value.trim() : null;
+  value !== null && /^[\w\s,'"-]{1,80}$/.test(value) && value.trim() !== "" ? value.trim() : null;
 
 export const defaultOptions: CardOptions = {
-  theme: 'dark',
-  layout: 'vertical',
-  lang: 'en',
+  theme: "dark",
+  layout: "vertical",
+  lang: "en",
   background: null,
   color: null,
   accent: null,
@@ -131,30 +131,30 @@ export const defaultOptions: CardOptions = {
   coverBleed: false,
   link: true,
   refresh: 10,
-  range: 'medium',
+  range: "medium",
   count: 5,
 };
 
 export const parseOptions = (read: AttributeReader): CardOptions => ({
-  theme: oneOf(themeNames, read('theme'), defaultOptions.theme),
-  layout: oneOf(layoutNames, read('layout'), defaultOptions.layout),
-  lang: oneOf(languageNames, read('lang'), defaultOptions.lang),
-  background: hexOf(read('background')),
-  color: hexOf(read('color')),
-  accent: hexOf(read('accent')),
-  bars: hexOf(read('bars')),
-  progress: hexOf(read('progress')),
-  font: fontOf(read('font')),
-  radius: numberOf(read('radius'), limits.radius, defaultOptions.radius),
-  width: numberOf(read('width'), limits.width, defaultOptions.width),
-  padding: numberOf(read('padding'), limits.padding, defaultOptions.padding),
-  gap: numberOf(read('gap'), limits.gap, defaultOptions.gap),
-  hide: listOf(hideableParts, read('hide')),
-  coverColors: flagOf(read('cover-colors'), defaultOptions.coverColors),
-  coverBlur: flagOf(read('cover-blur'), defaultOptions.coverBlur),
-  coverBleed: flagOf(read('cover-bleed'), defaultOptions.coverBleed),
-  link: flagOf(read('link'), defaultOptions.link),
-  refresh: numberOf(read('refresh'), limits.refresh, defaultOptions.refresh),
-  range: oneOf(rangeNames, read('range'), defaultOptions.range),
-  count: numberOf(read('count'), limits.count, defaultOptions.count),
+  theme: oneOf(themeNames, read("theme"), defaultOptions.theme),
+  layout: oneOf(layoutNames, read("layout"), defaultOptions.layout),
+  lang: oneOf(languageNames, read("lang"), defaultOptions.lang),
+  background: hexOf(read("background")),
+  color: hexOf(read("color")),
+  accent: hexOf(read("accent")),
+  bars: hexOf(read("bars")),
+  progress: hexOf(read("progress")),
+  font: fontOf(read("font")),
+  radius: numberOf(read("radius"), limits.radius, defaultOptions.radius),
+  width: numberOf(read("width"), limits.width, defaultOptions.width),
+  padding: numberOf(read("padding"), limits.padding, defaultOptions.padding),
+  gap: numberOf(read("gap"), limits.gap, defaultOptions.gap),
+  hide: listOf(hideableParts, read("hide")),
+  coverColors: flagOf(read("cover-colors"), defaultOptions.coverColors),
+  coverBlur: flagOf(read("cover-blur"), defaultOptions.coverBlur),
+  coverBleed: flagOf(read("cover-bleed"), defaultOptions.coverBleed),
+  link: flagOf(read("link"), defaultOptions.link),
+  refresh: numberOf(read("refresh"), limits.refresh, defaultOptions.refresh),
+  range: oneOf(rangeNames, read("range"), defaultOptions.range),
+  count: numberOf(read("count"), limits.count, defaultOptions.count),
 });

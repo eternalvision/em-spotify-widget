@@ -1,8 +1,8 @@
-import { accentOfPixels } from '@em-spotify/shared/cover-color';
-import { decode } from 'jpeg-js';
+import { accentOfPixels } from "@em-spotify/shared/cover-color";
+import { decode } from "jpeg-js";
 
 const toBase64 = (bytes: Uint8Array): string => {
-  let binary = '';
+  let binary = "";
   for (let start = 0; start < bytes.length; start += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
   }
@@ -18,19 +18,19 @@ export const coverDataUri = async (url: string | null): Promise<string | null> =
   if (!url) {
     return null;
   }
-  if (url.startsWith('data:')) {
+  if (url.startsWith("data:")) {
     return url;
   }
   const response = await fetchImage(url);
   if (!response) {
     return null;
   }
-  const type = response.headers.get('content-type') ?? 'image/jpeg';
+  const type = response.headers.get("content-type") ?? "image/jpeg";
   return `data:${type};base64,${toBase64(new Uint8Array(await response.arrayBuffer()))}`;
 };
 
 export const coverAccent = async (url: string | null): Promise<string | null> => {
-  if (!url || url.startsWith('data:')) {
+  if (!url || url.startsWith("data:")) {
     return null;
   }
   try {

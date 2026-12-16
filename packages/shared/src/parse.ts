@@ -1,4 +1,4 @@
-import { isRecord, listOf, numberOf, textOf } from '#shared/guards.ts';
+import { isRecord, listOf, numberOf, textOf } from "#shared/guards.ts";
 import type {
   ArtistSummary,
   NowPlaying,
@@ -12,10 +12,10 @@ import type {
   TopTracks,
   Track,
   TrackSummary,
-} from '#shared/types.ts';
+} from "#shared/types.ts";
 
 const stateOf = (value: unknown): PlaybackState | null =>
-  value === 'playing' || value === 'paused' || value === 'idle' ? value : null;
+  value === "playing" || value === "paused" || value === "idle" ? value : null;
 
 const trackOf = (value: unknown): Track | null => {
   if (!isRecord(value)) {
@@ -35,8 +35,8 @@ const trackOf = (value: unknown): Track | null => {
     url,
     durationMs,
     progressMs,
-    artists: listOf(value.artists).filter((item): item is string => typeof item === 'string'),
-    album: typeof value.album === 'string' ? value.album : '',
+    artists: listOf(value.artists).filter((item): item is string => typeof item === "string"),
+    album: typeof value.album === "string" ? value.album : "",
     coverUrl: textOf(value.coverUrl),
     thumbUrl: textOf(value.thumbUrl),
   };
@@ -49,10 +49,10 @@ export const parseNowPlaying = (value: unknown): NowPlaying | null => {
   const state = stateOf(value.state);
   const fetchedAt = numberOf(value.fetchedAt);
   const track = trackOf(value.track);
-  if (state === null || fetchedAt === null || (state !== 'idle' && track === null)) {
+  if (state === null || fetchedAt === null || (state !== "idle" && track === null)) {
     return null;
   }
-  return { state, fetchedAt, track: state === 'idle' ? null : track };
+  return { state, fetchedAt, track: state === "idle" ? null : track };
 };
 
 const summaryOf = (value: unknown): TrackSummary | null => {
@@ -71,8 +71,8 @@ const summaryOf = (value: unknown): TrackSummary | null => {
     title,
     url,
     durationMs,
-    artists: listOf(value.artists).filter((item): item is string => typeof item === 'string'),
-    album: typeof value.album === 'string' ? value.album : '',
+    artists: listOf(value.artists).filter((item): item is string => typeof item === "string"),
+    album: typeof value.album === "string" ? value.album : "",
     coverUrl: textOf(value.coverUrl),
     thumbUrl: textOf(value.thumbUrl),
   };
@@ -125,7 +125,7 @@ const artistOf = (value: unknown): ArtistSummary | null => {
     name,
     url,
     imageUrl: textOf(value.imageUrl),
-    genres: listOf(value.genres).filter((item): item is string => typeof item === 'string'),
+    genres: listOf(value.genres).filter((item): item is string => typeof item === "string"),
     followers: numberOf(value.followers) ?? 0,
   };
 };

@@ -1,6 +1,6 @@
-import { accentOfPixels } from '@em-spotify/shared/cover-color';
-import type { Track } from '@em-spotify/shared/types';
-import { tags } from 'ecmact';
+import { accentOfPixels } from "@em-spotify/shared/cover-color";
+import type { Track } from "@em-spotify/shared/types";
+import { tags } from "ecmact";
 
 const size = 16;
 
@@ -11,7 +11,7 @@ const size = 16;
  * @param track - The track, or `null`.
  * @returns The address, or `null`.
  */
-export const accentSource = (track: Pick<Track, 'thumbUrl' | 'coverUrl'> | null): string | null =>
+export const accentSource = (track: Pick<Track, "thumbUrl" | "coverUrl"> | null): string | null =>
   [track?.thumbUrl, track?.coverUrl].find((url) => Boolean(url)) ?? null;
 
 /**
@@ -23,10 +23,10 @@ export const accentSource = (track: Pick<Track, 'thumbUrl' | 'coverUrl'> | null)
  */
 export const coverAccent = (url: string): Promise<string | null> =>
   new Promise((resolve) => {
-    const context = tags.canvas({ width: size, height: size }).getContext('2d');
+    const context = tags.canvas({ width: size, height: size }).getContext("2d");
     // `crossorigin` must come before `src`: the request mode is fixed when the source is set
     tags.img({
-      crossorigin: 'anonymous',
+      crossorigin: "anonymous",
       src: url,
       onerror: () => {
         resolve(null);

@@ -1,8 +1,8 @@
-import type { BarTiming } from '@em-spotify/shared/equalizer';
-import { type CardOptions, type HideablePart, parseOptions } from '@em-spotify/shared/options';
-import { resolvePalette } from '@em-spotify/shared/palette';
-import { computed, effect, type ReadonlySignal, signal, untracked } from 'ecmact';
-import type { Attrs } from '#widget/lib/props.ts';
+import type { BarTiming } from "@em-spotify/shared/equalizer";
+import { type CardOptions, type HideablePart, parseOptions } from "@em-spotify/shared/options";
+import { resolvePalette } from "@em-spotify/shared/palette";
+import { computed, effect, type ReadonlySignal, signal, untracked } from "ecmact";
+import type { Attrs } from "#widget/lib/props.ts";
 
 export const systemFont =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -52,16 +52,16 @@ export const createCommon = (host: HTMLElement, attrs: Attrs, config: CommonConf
     padding: options.value.padding,
     gap: options.value.gap,
     radius: config.radius
-      ? config.radius(attrs.read('radius') !== null, options.value.radius)
+      ? config.radius(attrs.read("radius") !== null, options.value.radius)
       : options.value.radius,
     font: options.value.font ?? systemFont,
   }));
   effect(() => {
-    host.style.display = 'block';
+    host.style.display = "block";
     host.style.width = `${options.value.width}px`;
-    host.style.maxWidth = '100%';
-    host.style.opacity = ready.value ? '1' : '0';
-    host.style.transition = 'opacity 180ms ease-out';
+    host.style.maxWidth = "100%";
+    host.style.opacity = ready.value ? "1" : "0";
+    host.style.transition = "opacity 180ms ease-out";
   });
   return { accent, options, palette, ready, theme };
 };
@@ -74,10 +74,10 @@ export const createCommon = (host: HTMLElement, attrs: Attrs, config: CommonConf
 export const timingStyle = (timing: BarTiming | undefined): Record<string, string> =>
   timing
     ? {
-        '--d': `${timing.duration}s`,
-        '--delay': `${timing.delay}s`,
-        '--lo': String(timing.low),
-        '--hi': String(timing.high),
+        "--d": `${timing.duration}s`,
+        "--delay": `${timing.delay}s`,
+        "--lo": String(timing.low),
+        "--hi": String(timing.high),
       }
     : {};
 

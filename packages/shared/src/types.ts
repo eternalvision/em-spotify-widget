@@ -1,4 +1,4 @@
-export type PlaybackState = 'playing' | 'paused' | 'idle';
+export type PlaybackState = "playing" | "paused" | "idle";
 
 export interface NowPlaying {
   state: PlaybackState;

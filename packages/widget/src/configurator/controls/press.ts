@@ -1,4 +1,4 @@
-import { effect, type ReadonlySignal } from 'ecmact';
+import { effect, type ReadonlySignal } from "ecmact";
 
 /** The text `'true'` or `'false'` of a flag, for the `aria-*` attributes that follow a signal. */
 export const flagText =
@@ -12,7 +12,7 @@ export const pressable = (onPress: () => void) => ({
     onPress();
   },
   onkeydown: (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onPress();
     }
@@ -43,9 +43,9 @@ export const closeOnOutside = (
         close();
       }
     };
-    document.addEventListener('pointerdown', listener, true);
+    document.addEventListener("pointerdown", listener, true);
     return () => {
-      document.removeEventListener('pointerdown', listener, true);
+      document.removeEventListener("pointerdown", listener, true);
     };
   });
 };

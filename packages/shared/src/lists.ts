@@ -1,13 +1,13 @@
-import type { CardOptions } from '#shared/options.ts';
+import type { CardOptions } from "#shared/options.ts";
 import {
   parsePlaylists,
   parseQueue,
   parseRecent,
   parseTopArtists,
   parseTopTracks,
-} from '#shared/parse.ts';
-import { type ListTexts, listTexts } from '#shared/texts.ts';
-import { formatTime } from '#shared/time.ts';
+} from "#shared/parse.ts";
+import { type ListTexts, listTexts } from "#shared/texts.ts";
+import { formatTime } from "#shared/time.ts";
 import type {
   Playlists,
   Queue,
@@ -15,7 +15,7 @@ import type {
   TopArtists,
   TopTracks,
   TrackSummary,
-} from '#shared/types.ts';
+} from "#shared/types.ts";
 
 export interface RowModel {
   key: string;
@@ -41,7 +41,7 @@ export interface ListSpec<T> {
 const trackRow = (track: TrackSummary, meta: string, rank: number | null): RowModel => ({
   key: `${track.id}:${meta}`,
   title: track.title,
-  subtitle: track.artists.join(', '),
+  subtitle: track.artists.join(", "),
   meta,
   image: track.coverUrl,
   thumb: track.thumbUrl,
@@ -51,26 +51,26 @@ const trackRow = (track: TrackSummary, meta: string, rank: number | null): RowMo
 });
 
 export const agoOf = (playedAt: number, now: number, lang: string): string => {
-  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
   const minutes = Math.max(0, Math.round((now - playedAt) / 60_000));
   if (minutes < 60) {
-    return formatter.format(-minutes, 'minute');
+    return formatter.format(-minutes, "minute");
   }
   const hours = Math.round(minutes / 60);
   return hours < 48
-    ? formatter.format(-hours, 'hour')
-    : formatter.format(-Math.round(hours / 24), 'day');
+    ? formatter.format(-hours, "hour")
+    : formatter.format(-Math.round(hours / 24), "day");
 };
 
 const noQuery = (): Record<string, string> => ({});
 const rangeQuery = (options: CardOptions): Record<string, string> => ({ range: options.range });
 
 export const recentSpec: ListSpec<Recent> = {
-  path: '/api/recent',
+  path: "/api/recent",
   query: noQuery,
   parse: parseRecent,
   heading: (texts) => texts.recent,
-  subheading: () => '',
+  subheading: () => "",
   rows: (data, options) =>
     data.items.map((item) =>
       trackRow(item.track, agoOf(item.playedAt, Date.now(), options.lang), null),
@@ -78,7 +78,7 @@ export const recentSpec: ListSpec<Recent> = {
 };
 
 export const topTracksSpec: ListSpec<TopTracks> = {
-  path: '/api/top-tracks',
+  path: "/api/top-tracks",
   query: rangeQuery,
   parse: parseTopTracks,
   heading: (texts) => texts.topTracks,
@@ -88,7 +88,7 @@ export const topTracksSpec: ListSpec<TopTracks> = {
 };
 
 export const topArtistsSpec: ListSpec<TopArtists> = {
-  path: '/api/top-artists',
+  path: "/api/top-artists",
   query: rangeQuery,
   parse: parseTopArtists,
   heading: (texts) => texts.topArtists,
@@ -97,8 +97,8 @@ export const topArtistsSpec: ListSpec<TopArtists> = {
     data.items.map((artist, index) => ({
       key: artist.id,
       title: artist.name,
-      subtitle: artist.genres.slice(0, 2).join(', '),
-      meta: '',
+      subtitle: artist.genres.slice(0, 2).join(", "),
+      meta: "",
       image: artist.imageUrl,
       thumb: null,
       url: artist.url,
@@ -108,11 +108,11 @@ export const topArtistsSpec: ListSpec<TopArtists> = {
 };
 
 export const queueSpec: ListSpec<Queue> = {
-  path: '/api/queue',
+  path: "/api/queue",
   query: noQuery,
   parse: parseQueue,
   heading: (texts) => texts.queue,
-  subheading: () => '',
+  subheading: () => "",
   rows: (data) =>
     data.next.map((track, index) =>
       trackRow({ ...track, id: `${track.id}-${index}` }, formatTime(track.durationMs), null),
@@ -120,16 +120,16 @@ export const queueSpec: ListSpec<Queue> = {
 };
 
 export const playlistsSpec: ListSpec<Playlists> = {
-  path: '/api/playlists',
+  path: "/api/playlists",
   query: noQuery,
   parse: parsePlaylists,
   heading: (texts) => texts.playlists,
-  subheading: () => '',
+  subheading: () => "",
   rows: (data, options) =>
     data.items.map((playlist) => ({
       key: playlist.id,
       title: playlist.name,
-      subtitle: '',
+      subtitle: "",
       meta: `${playlist.tracks} ${listTexts[options.lang].tracks}`,
       image: playlist.imageUrl,
       thumb: null,

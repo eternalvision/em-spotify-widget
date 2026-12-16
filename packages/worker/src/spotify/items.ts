@@ -1,5 +1,5 @@
-import { isRecord, listOf, numberOf, textOf } from '@em-spotify/shared/guards';
-import type { TrackSummary } from '@em-spotify/shared/types';
+import { isRecord, listOf, numberOf, textOf } from "@em-spotify/shared/guards";
+import type { TrackSummary } from "@em-spotify/shared/types";
 
 export const lastImage = (holder: Record<string, unknown>): string | null => {
   const images = listOf(holder.images);
@@ -19,7 +19,7 @@ const coverOf = (item: Record<string, unknown>): string | null => firstImage(cov
 
 const namesOf = (value: unknown): string[] =>
   listOf(value).flatMap((entry) =>
-    isRecord(entry) ? [textOf(entry.name) ?? ''].filter(Boolean) : [],
+    isRecord(entry) ? [textOf(entry.name) ?? ""].filter(Boolean) : [],
   );
 
 const artistsOf = (item: Record<string, unknown>): string[] =>
@@ -27,9 +27,9 @@ const artistsOf = (item: Record<string, unknown>): string[] =>
 
 const albumOf = (item: Record<string, unknown>): string => {
   if (isRecord(item.album)) {
-    return textOf(item.album.name) ?? '';
+    return textOf(item.album.name) ?? "";
   }
-  return isRecord(item.show) ? (textOf(item.show.publisher) ?? '') : '';
+  return isRecord(item.show) ? (textOf(item.show.publisher) ?? "") : "";
 };
 
 export const summaryOf = (value: unknown): TrackSummary | null => {

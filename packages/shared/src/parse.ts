@@ -126,7 +126,6 @@ const artistOf = (value: unknown): ArtistSummary | null => {
     url,
     imageUrl: textOf(value.imageUrl),
     genres: listOf(value.genres).filter((item): item is string => typeof item === 'string'),
-    followers: numberOf(value.followers) ?? 0,
   };
 };
 
@@ -161,7 +160,6 @@ export const parseProfile = (value: unknown): Profile | null => {
     name,
     url,
     imageUrl: textOf(value.imageUrl),
-    followers: numberOf(value.followers) ?? 0,
     fetchedAt,
   };
 };

@@ -36,7 +36,7 @@ The Worker serves the bundled `widget.js` (ECMact included, about 23.5 KB gzippe
 | Top artists      | `<spotify-top-artists>` | Your most played artists for a period.                   |
 | Up next          | `<spotify-queue>`       | The queue after the current track.                       |
 | Playlists        | `<spotify-playlists>`   | Your public playlists with their size.                   |
-| Profile card     | `<spotify-profile>`     | Avatar, name and followers.                              |
+| Profile card     | `<spotify-profile>`     | Avatar and name.                                         |
 
 ## Demo
 
@@ -160,7 +160,7 @@ The same names work as attributes of the elements and as query parameters of `/e
 | `range`        | `short` (4 weeks), `medium` (6 months), `long` (all time)                                   | `medium`   | top lists         |
 | `count`        | number of rows, 1 to 20                                                                     | `5`        | list widgets      |
 
-Parts for `hide`: card `cover`, `title`, `artist`, `album`, `progress` (the listening bar and the times), `wave-progress` (the lit part of the waveform), `equalizer`, `logo`, `label`; vinyl `cover`, `title`, `artist`, `logo`, `label`; pill `cover`, `title`, `artist`, `equalizer`, `logo`; lists `heading`, `cover`, `artist`, `meta`, `logo`; profile `cover`, `artist`, `logo`.
+Parts for `hide`: card `cover`, `title`, `artist`, `album`, `progress` (the listening bar and the times), `wave-progress` (the lit part of the waveform), `equalizer`, `logo`, `label`; vinyl `cover`, `title`, `artist`, `logo`, `label`; pill `cover`, `title`, `artist`, `equalizer`, `logo`; lists `heading`, `cover`, `artist`, `meta`, `logo`; profile `cover`, `logo`.
 
 Explicit colors win over the cover colors, which win over the theme. `cover-colors` reads the colors from the small cover image of the track (the larger cover only when there is no small one); when the browser cannot read that image, the theme colors stay. On the elements the page can also override the look with CSS custom properties: `--widget-bg`, `--widget-text`, `--widget-accent`, `--widget-bars`, `--widget-progress`, `--widget-radius`, `--widget-font`.
 

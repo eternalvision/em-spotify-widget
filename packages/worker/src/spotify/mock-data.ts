@@ -59,7 +59,6 @@ const artists: ArtistSummary[] = titles.map(([, name], index) => ({
   imageUrl: coverFor(index + 3),
   url: 'https://open.spotify.com',
   genres: ['indie', 'electronic'].slice(0, 1 + (index % 2)),
-  followers: 12_000 + index * 8_300,
 }));
 
 export const mockTopArtists = (now: number): TopArtists => ({ fetchedAt: now, items: artists });
@@ -75,7 +74,6 @@ export const mockProfile = (now: number): Profile => ({
   name: 'Demo Listener',
   imageUrl: coverFor(5),
   url: 'https://open.spotify.com',
-  followers: 128,
   fetchedAt: now,
 });
 

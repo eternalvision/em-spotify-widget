@@ -100,10 +100,14 @@ describe('listCard', () => {
 });
 
 describe('profileCard', () => {
-  it('draws the name and the followers', () => {
-    const svg = profileCard(defaultOptions, { ...mockProfile(0), followers: 1500 }, null);
+  it('draws the name alone, centred beside the avatar', () => {
+    const svg = profileCard(defaultOptions, mockProfile(0), null);
     expect(svg).toContain(mockProfile(0).name);
-    expect(svg).toContain('followers');
+    expect(svg).not.toContain('followers');
+    expect(svg.match(/<text /g)).toHaveLength(1);
+    const y = (defaultOptions.padding + 15.4 + 29).toFixed(1);
+    expect(svg).toContain(`y="${y}" font-size="22"`);
+    expect(profileCard({ ...defaultOptions, hide: ['artist'] }, mockProfile(0), null)).toBe(svg);
   });
 });
 

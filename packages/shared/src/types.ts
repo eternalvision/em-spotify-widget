@@ -42,7 +42,6 @@ export interface ArtistSummary {
   imageUrl: string | null;
   url: string;
   genres: string[];
-  followers: number;
 }
 
 export interface TopArtists {
@@ -61,7 +60,6 @@ export interface Profile {
   name: string;
   imageUrl: string | null;
   url: string;
-  followers: number;
   fetchedAt: number;
 }
 

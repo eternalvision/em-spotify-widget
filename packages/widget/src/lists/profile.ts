@@ -16,8 +16,6 @@ const Identity = styled.a<{ $linked?: boolean }>`
   cursor: ${(props) => (props.$linked ? 'pointer' : 'default')};
 `;
 
-const compact = new Intl.NumberFormat(undefined, { notation: 'compact' });
-
 export const buildProfile: Builder = (host, attrs) => {
   const { options, ready, theme } = createCommon(host, attrs);
   const live = createLive(parseProfile, ready);
@@ -55,13 +53,6 @@ export const buildProfile: Builder = (host, attrs) => {
       ),
       Body(
         Text({ 'data-part': 'title', $size: 22, $strong: true }, () => profile.value?.name ?? ''),
-        Text(
-          { 'data-part': 'subtitle', $tone: 'muted', $size: 14, $hidden: hides(options, 'artist') },
-          () =>
-            profile.value
-              ? `${compact.format(profile.value.followers)} ${texts.value.followers}`
-              : '',
-        ),
       ),
       Mark({ 'data-part': 'logo', $hidden: hides(options, 'logo'), html: logoMarkup }),
     ),

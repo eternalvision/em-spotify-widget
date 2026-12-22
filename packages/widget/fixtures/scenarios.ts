@@ -82,7 +82,6 @@ const lists = {
       imageUrl: cover,
       url: `https://example.test/artist/${index}`,
       genres: ['sample pop', 'sample rock', 'sample jazz'],
-      followers: 1000 * index,
     })),
   }),
   queue: listAnswers('/api/queue', {
@@ -107,7 +106,6 @@ export const profileAnswers: Answers = listAnswers('/api/profile', {
   name: 'Sample User',
   imageUrl: cover,
   url: 'https://example.test/user',
-  followers: 12_345,
   fetchedAt: frozenNow,
 });
 

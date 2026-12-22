@@ -84,7 +84,13 @@ describe('list parsers', () => {
           },
         ],
       })?.items[0],
-    ).toMatchObject({ name: 'Artist', followers: 2 });
+    ).toStrictEqual({
+      id: 'a',
+      name: 'Artist',
+      url: 'https://x',
+      imageUrl: null,
+      genres: ['g'],
+    });
     expect(parseQueue({ fetchedAt: 1, current: summary, next: [summary] })).toMatchObject({
       current: { id: 't1' },
     });
@@ -97,7 +103,13 @@ describe('list parsers', () => {
         imageUrl: null,
         followers: 3,
       }),
-    ).toMatchObject({ name: 'Me', followers: 3 });
+    ).toStrictEqual({
+      id: 'u',
+      name: 'Me',
+      url: 'https://x',
+      imageUrl: null,
+      fetchedAt: 1,
+    });
     expect(
       parsePlaylists({
         fetchedAt: 1,

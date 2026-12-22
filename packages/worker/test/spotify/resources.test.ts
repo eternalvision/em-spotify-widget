@@ -71,7 +71,7 @@ describe('spotify resources', () => {
     expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain('time_range=long_term');
   });
 
-  it('maps top artists with photo, genres and followers', async () => {
+  it('maps top artists with photo and genres, and ignores followers', async () => {
     serve({
       '/v1/me/top/artists': {
         items: [
@@ -93,7 +93,6 @@ describe('spotify resources', () => {
       imageUrl: 'https://img/a1',
       url: 'https://open.spotify.com/artist/a1',
       genres: ['indie'],
-      followers: 42,
     });
   });
 
@@ -109,12 +108,12 @@ describe('spotify resources', () => {
   it('maps the profile and falls back to the id for the name', async () => {
     serve({ '/v1/me': { id: 'user1', images: [], followers: { total: 7 } } });
     const result = await loadProfile(env, ctx);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       id: 'user1',
       name: 'user1',
       imageUrl: null,
-      followers: 7,
       url: 'https://open.spotify.com/user/user1',
+      fetchedAt: result.fetchedAt,
     });
   });
 

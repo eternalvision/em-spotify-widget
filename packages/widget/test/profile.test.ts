@@ -1,3 +1,4 @@
+import { listTexts } from '@em-spotify/shared/texts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '#widget/widget.ts';
 
@@ -7,7 +8,6 @@ const profile = {
   name: 'Demo Listener',
   url: 'https://open.spotify.com/user/u',
   imageUrl: 'https://img/me.jpg',
-  followers: 1280,
 };
 
 interface Api {
@@ -81,12 +81,11 @@ afterEach(() => {
 });
 
 describe('<spotify-profile>', () => {
-  it('shows the profile with a short follower count (AC-01)', async () => {
+  it('shows the name, the picture and the link, with no subtitle (AC-01)', async () => {
     stubApi(profile);
     const element = await make();
     expect(part(element, 'title')?.textContent).toBe('Demo Listener');
-    expect(part(element, 'subtitle')?.textContent).toContain('followers');
-    expect(part(element, 'subtitle')?.textContent).toContain('1.3K');
+    expect(part(element, 'subtitle')).toBeUndefined();
     expect(part(element, 'row')?.getAttribute('href')).toBe(profile.url);
     expect(part(element, 'cover')?.querySelector('img')?.getAttribute('src')).toBe(
       profile.imageUrl,
@@ -102,25 +101,21 @@ describe('<spotify-profile>', () => {
     expect(inside.filter((node) => node.localName.includes('-'))).toEqual([]);
   });
 
-  it('follows the options lang, hide and link (AC-02)', async () => {
+  it('follows the options hide and link (AC-02)', async () => {
     const ruleOf = watchRules();
     stubApi(profile);
     const element = await make();
     expect(shows(element, 'cover')).toBe(true);
-    expect(shows(element, 'subtitle')).toBe(true);
     expect(ruleOf(part(element, 'logo'))).not.toContain('display: none');
-    element.setAttribute('hide', 'cover,artist,logo');
-    element.setAttribute('lang', 'cs');
+    element.setAttribute('hide', 'cover,logo');
     element.setAttribute('link', 'false');
     await settle();
     expect(shows(element, 'cover')).toBe(false);
-    expect(shows(element, 'subtitle')).toBe(false);
     expect(ruleOf(part(element, 'logo'))).toContain('display: none');
     expect(part(element, 'row')?.getAttribute('href')).toBe('');
     element.removeAttribute('hide');
     element.removeAttribute('link');
     await settle();
-    expect(part(element, 'subtitle')?.textContent).toContain('sledujících');
     expect(part(element, 'row')?.getAttribute('href')).toBe(profile.url);
   });
 
@@ -129,10 +124,24 @@ describe('<spotify-profile>', () => {
     const element = await make();
     expect(part(element, 'message')?.textContent).toBe('Spotify is not available');
     expect(part(element, 'title')?.textContent).toBe('');
-    expect(part(element, 'subtitle')?.textContent).toBe('');
     expect(part(element, 'row')?.getAttribute('href')).toBe('');
     const image = part(element, 'cover')?.querySelector('img');
     expect(image?.getAttribute('src') ?? '').toBe('');
+  });
+
+  it('keeps the name while hide names the artist (AC-02)', async () => {
+    stubApi(profile);
+    const element = await make({ hide: 'artist' });
+    expect(shows(element, 'title')).toBe(true);
+    expect(part(element, 'title')?.textContent).toBe('Demo Listener');
+  });
+
+  it('shows the unavailable text in the language of lang (AC-02)', async () => {
+    stubApi('', 502);
+    const element = await make();
+    element.setAttribute('lang', 'cs');
+    await settle();
+    expect(part(element, 'message')?.textContent).toBe(listTexts.cs.unavailable);
   });
 
   it('recovers when a later answer is good (AC-03)', async () => {

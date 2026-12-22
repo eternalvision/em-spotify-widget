@@ -191,3 +191,10 @@ How the decisions reached this file: D1 and D2 came with the assignment; D3 to D
 
 - **Decision.** `packages/widget` depends on `ecmact@^3.1.2` (supersedes the range of D12). The release resolves the known limitation recorded in D25: a `computed` whose last reader is gone unsubscribes from its sources, so the per-row `computed`s of a removed list row no longer run. No source change, because the release has no new API; `show`, `match` and `virtualList` of ecmact `main` are not released and are not used.
 - **Source.** The owner, on 2026-12-22, in answer to the proposal of issue #4.
+
+## D27 - 2026-12-22 - `followers` is removed
+
+- **Decision.** `followers` is removed from the profile and the artists: the types, the parsers, the texts, `/api/profile`, `/api/top-artists` and the profile card. The contract changes with it: `<spotify-profile>` and its card lose the `subtitle` part, and `hide="artist"` has no effect there.
+- **Why.** Spotify removed the field from the user and artist objects (Web API changelog of February 2026, not restored in December 2026), and our code turned the missing field into 0, so production showed "0 followers".
+- **Alternatives.** `number | null` with the line hidden when the number is unknown (recommended); leave it as is.
+- **Source.** The owner, on 2026-12-22 (issue #6).

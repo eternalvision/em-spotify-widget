@@ -9,6 +9,7 @@ import {
   scriptSnippet,
   withQuery,
 } from '#widget/configurator/snippets.ts';
+import { partsFor } from '#widget/configurator/support.ts';
 
 const origin = 'https://example.test';
 
@@ -74,5 +75,11 @@ describe('snippets', () => {
     expect(imageSnippet(origin, 'now-playing', {})).toBe(
       '<img src="https://example.test/card.svg" alt="Spotify">',
     );
+  });
+});
+
+describe('partsFor', () => {
+  it('offers only the cover and the logo for the profile', () => {
+    expect(partsFor('profile')).toEqual(['cover', 'logo']);
   });
 });

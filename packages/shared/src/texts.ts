@@ -20,7 +20,6 @@ export interface ListTexts {
   queue: string;
   playlists: string;
   profile: string;
-  followers: string;
   tracks: string;
   empty: string;
   unavailable: string;
@@ -35,7 +34,6 @@ export const listTexts: Record<LanguageName, ListTexts> = {
     queue: 'Up next',
     playlists: 'Playlists',
     profile: 'Spotify profile',
-    followers: 'followers',
     tracks: 'tracks',
     empty: 'Nothing to show yet',
     unavailable: 'Spotify is not available',
@@ -48,7 +46,6 @@ export const listTexts: Record<LanguageName, ListTexts> = {
     queue: 'Дальше в очереди',
     playlists: 'Плейлисты',
     profile: 'Профиль Spotify',
-    followers: 'подписчиков',
     tracks: 'треков',
     empty: 'Пока нечего показать',
     unavailable: 'Spotify недоступен',
@@ -61,7 +58,6 @@ export const listTexts: Record<LanguageName, ListTexts> = {
     queue: 'Далі в черзі',
     playlists: 'Плейлисти',
     profile: 'Профіль Spotify',
-    followers: 'підписників',
     tracks: 'треків',
     empty: 'Поки що нічого показати',
     unavailable: 'Spotify недоступний',
@@ -74,7 +70,6 @@ export const listTexts: Record<LanguageName, ListTexts> = {
     queue: 'Příště hraje',
     playlists: 'Playlisty',
     profile: 'Profil Spotify',
-    followers: 'sledujících',
     tracks: 'skladeb',
     empty: 'Zatím není co ukázat',
     unavailable: 'Spotify není dostupné',

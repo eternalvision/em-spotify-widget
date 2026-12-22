@@ -58,7 +58,7 @@ const partsOf: Record<WidgetName, readonly HideablePart[]> = {
   'top-artists': ['heading', 'cover', 'artist', 'meta', 'logo'],
   queue: ['heading', 'cover', 'artist', 'meta', 'logo'],
   playlists: ['heading', 'cover', 'meta', 'logo'],
-  profile: ['cover', 'artist', 'logo'],
+  profile: ['cover', 'logo'],
 };
 
 export const supports = (widget: WidgetName, name: AttributeName): boolean =>

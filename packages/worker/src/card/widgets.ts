@@ -2,7 +2,7 @@ import { barTimings } from '@em-spotify/shared/equalizer';
 import type { RowModel } from '@em-spotify/shared/lists';
 import type { CardOptions } from '@em-spotify/shared/options';
 import { type Palette, resolvePalette } from '@em-spotify/shared/palette';
-import { listTexts, texts } from '@em-spotify/shared/texts';
+import { texts } from '@em-spotify/shared/texts';
 import type { NowPlaying, Profile, Track } from '@em-spotify/shared/types';
 import {
   type Frame,
@@ -254,9 +254,6 @@ export const listCard = (options: CardOptions, input: ListInput): string => {
   return wrap(frame, width, top + body + padding, `${header}${rows}${message}`);
 };
 
-const compactOf = (value: number, lang: string): string =>
-  new Intl.NumberFormat(lang, { notation: 'compact' }).format(value);
-
 export const profileCard = (
   options: CardOptions,
   profile: Profile,
@@ -268,17 +265,13 @@ export const profileCard = (
   const size = 76;
   const showCover = shows(options, 'cover');
   const showLogo = shows(options, 'logo');
-  const showFollowers = shows(options, 'artist');
   const textX = padding + (showCover ? size + 16 : 0);
   const room = width - padding - (showLogo ? 28 : 0) - textX;
   const avatar = showCover
     ? `<clipPath id="avatar"><circle cx="${padding + size / 2}" cy="${padding + size / 2}" r="${size / 2}"/></clipPath><circle cx="${padding + size / 2}" cy="${padding + size / 2}" r="${size / 2}" fill="${palette.track}"/>${image ? `<image href="${image}" x="${padding}" y="${padding}" width="${size}" height="${size}" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice"/>` : ''}<circle cx="${padding + size / 2}" cy="${padding + size / 2}" r="${size / 2 + 0.5}" fill="none" stroke="${palette.hairline}"/>`
     : '';
   const top = padding + 15.4;
-  const name = `<text x="${textX}" y="${(top + (showFollowers ? 20 : 29)).toFixed(1)}" font-size="22" font-weight="750" fill="${palette.text}">${escapeXml(fitText(profile.name, room, 22, 750))}</text>`;
-  const followers = showFollowers
-    ? `<text x="${textX}" y="${(top + 41.4).toFixed(1)}" font-size="14" fill="${palette.muted}">${escapeXml(`${compactOf(profile.followers, options.lang)} ${listTexts[options.lang].followers}`)}</text>`
-    : '';
+  const name = `<text x="${textX}" y="${(top + 29).toFixed(1)}" font-size="22" font-weight="750" fill="${palette.text}">${escapeXml(fitText(profile.name, room, 22, 750))}</text>`;
   const mark = showLogo ? logo(palette, width - padding - 18, padding + (size - 18) / 2) : '';
-  return wrap(frame, width, padding * 2 + size, `${avatar}${name}${followers}${mark}`);
+  return wrap(frame, width, padding * 2 + size, `${avatar}${name}${mark}`);
 };

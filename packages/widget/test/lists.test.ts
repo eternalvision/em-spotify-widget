@@ -37,7 +37,6 @@ const artist = (id: string, name: string) => ({
   url: `https://open.spotify.com/artist/${id}`,
   imageUrl: `https://img/${id}.jpg`,
   genres: ['indie', 'pop', 'rock'],
-  followers: 10,
 });
 
 const playlist = (id: string, name: string, tracks: number) => ({

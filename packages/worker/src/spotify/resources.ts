@@ -73,7 +73,6 @@ const artistOf = (item: unknown): ArtistSummary | null => {
     imageUrl: firstImage(item),
     url: linkOf(item) ?? `https://open.spotify.com/artist/${id}`,
     genres: listOf(item.genres).filter((genre): genre is string => typeof genre === 'string'),
-    followers: isRecord(item.followers) ? (numberOf(item.followers.total) ?? 0) : 0,
   };
 };
 
@@ -102,7 +101,6 @@ const profileOf = (body: unknown, now: number): Profile => {
     name: textOf(user.display_name) ?? id,
     imageUrl: firstImage(user),
     url: linkOf(user) ?? `https://open.spotify.com/user/${id}`,
-    followers: isRecord(user.followers) ? (numberOf(user.followers.total) ?? 0) : 0,
     fetchedAt: now,
   };
 };

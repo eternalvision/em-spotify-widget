@@ -1,7 +1,24 @@
 import { agoOf } from '@em-spotify/shared/lists';
 import { listTexts } from '@em-spotify/shared/texts';
+import type * as Ecmact from 'ecmact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '#widget/widget.ts';
+
+/** One entry per `computed` the widgets create, counting how often its function runs. */
+const computedRuns = vi.hoisted((): Array<{ count: number }> => []);
+
+vi.mock('ecmact', async (importOriginal) => {
+  const actual = await importOriginal<typeof Ecmact>();
+  const computed: typeof actual.computed = (fn, equals) => {
+    const runs = { count: 0 };
+    computedRuns.push(runs);
+    return actual.computed(() => {
+      runs.count += 1;
+      return fn();
+    }, equals);
+  };
+  return { ...actual, computed };
+});
 
 const summary = (id: string, title: string) => ({
   id,
@@ -403,6 +420,39 @@ describe('stable rows (V04)', () => {
       expectSameNodes([before[0] ?? [], before[2] ?? []], removed);
     },
   );
+
+  it('stops running the computeds of a row that has left', async () => {
+    stubApi();
+    const element = await make('spotify-recent');
+    const known = computedRuns.length;
+    routes['/api/recent'] = {
+      fetchedAt: 2,
+      items: [
+        { track: summary('0', 'Newest'), playedAt: start - minutes(1) },
+        { track: summary('1', 'First'), playedAt: start - minutes(5) },
+      ],
+    };
+    await poll();
+    // the only computeds made by this poll belong to the new row: rank, subtitle, meta
+    const ofNewRow = computedRuns.slice(known);
+    expect(ofNewRow).toHaveLength(3);
+    const runs = () => ofNewRow.map(({ count }) => count);
+    expect(runs().every((count) => count > 0)).toBe(true);
+
+    routes['/api/recent'] = {
+      fetchedAt: 3,
+      items: [{ track: summary('1', 'First'), playedAt: start - minutes(5) }],
+    };
+    await poll();
+    expect(texts(element, 'title')).toEqual(['First']);
+    const atRemoval = runs();
+
+    element.setAttribute('hide', 'artist,meta');
+    await settle();
+    expect(getComputedStyle(all(element, 'subtitle')[0]).display).toBe('none');
+    expect(getComputedStyle(all(element, 'meta')[0]).display).toBe('none');
+    expect(runs()).toEqual(atRemoval);
+  });
 
   it('playlists: the meta text changes on the same nodes when the size changes (AC-07)', async () => {
     stubApi();

@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@em-spotify/shared": "*",
-    "ecmact": "^3.1.1"
+    "ecmact": "^3.1.2"
   },
   "devDependencies": {
     "vite": "^8.3.6"

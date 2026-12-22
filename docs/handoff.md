@@ -1,6 +1,8 @@
 # Handoff: ecmact 3.1.2 (2026-12-22)
 
-State: issue #4 done on branch `feature/4-ecmact-3-1-2`, committed locally; reviewed by `sdd-reviewer` (Opus 5.6) on 2026-12-22, no Critical or Important findings, two Minor fixed; not pushed, not deployed. Next: the owner's review and "push", then PR.
+State: done. PR #5 squash-merged into `main` (41fc9b3), issue #4 closed, deployed on 2026-12-22 (Worker version a959ae24; the version before it, for a rollback, is 56708075).
+
+Checked before the deploy in the built-in browser: the 3.1.1 build that was in production against the 3.1.2 build, 54 fixture runs (every scenario clean and with hostile CSS, the configurator, rows between polls, a track change), 0 differences. Checked in production: `/api/*` 200, `widget.js` equals the build, the nine widgets render without console errors (nothing was playing, so the now playing widgets were seen idle only).
 
 `main` also has the `/open` route (c7f31ab, no issue or PR), live in production, checked 2026-12-22 (302 to the playing track).
 
@@ -8,7 +10,7 @@ Done: `packages/widget` moved to `ecmact@^3.1.2` with no source change; a test i
 
 Before that: the migration from ecmact 2.6.1 to 3.x was merged by PR #2 (4ae755f, issue #1) and deployed on 2026-12-06 (Worker version d16ce642), production checked then. Fixtures and comparison tools are in `packages/widget/fixtures` (`npm run fixtures | capture | compare`). `.baseline.local/` (2.x build and captures) and `.compare.local/` are git-ignored.
 
-Open questions: none.
+Open question: the profile card shows "0 followers". Spotify removed `followers` from the user and artist objects (Web API changelog of February 2026, not restored in December 2026), and `resources.ts` and `parse.ts` turn the missing field into 0. Proposed: `null` when unknown and no line in the card; waits for the owner.
 
 Risks: `cover-colors` depends on the CORS of `i.scdn.co`; the configurator page is exposed to page CSS (intended difference 7).
 

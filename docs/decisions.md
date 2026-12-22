@@ -186,3 +186,8 @@ How the decisions reached this file: D1 and D2 came with the assignment; D3 to D
 - **Decision.** Of the seven findings of the final review by `sdd-reviewer` (Opus 5.5): Agree 1 (AC evidence recorded in the plan, version 1.2), 2 (`Object.is` on track-derived `computed`s so an equal poll writes only the progress), 3 (no `em-` prefix in tests), 4 (`docs/architecture.md` corrected), 7 (shared `timingStyle`, `hides`, `hiddenWhenIdle` in `src/lib/common.ts` with one equality choice). Adjust 5: per-row `computed`s staying subscribed until the widget leaves is a limit of ecmact 3.1.1 (`computed` unsubscribes only on the next read); no change here, recorded as a known limitation and proposed to the owner as an issue in `ecmact`. Adjust 6: a real second load of the built `widget.js` (the `takenName` path of B05) is not verified; it is listed as not verified and as an owner check.
 - **Deviation recorded.** D18 named `link` as a signal inside a row; the code uses one `linked` signal shared by the rows of a widget. Same behaviour (US2.5 AC-08); accepted.
 - **Source.** The main session under D11, on 2026-12-06.
+
+## D26 - 2026-12-22 - The dependency range is `^3.1.2`
+
+- **Decision.** `packages/widget` depends on `ecmact@^3.1.2` (supersedes the range of D12). The release resolves the known limitation recorded in D25: a `computed` whose last reader is gone unsubscribes from its sources, so the per-row `computed`s of a removed list row no longer run. No source change, because the release has no new API; `show`, `match` and `virtualList` of ecmact `main` are not released and are not used.
+- **Source.** The owner, on 2026-12-22, in answer to the proposal of issue #4.
